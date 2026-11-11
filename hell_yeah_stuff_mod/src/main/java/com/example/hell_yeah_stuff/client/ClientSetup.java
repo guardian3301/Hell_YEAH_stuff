@@ -114,8 +114,16 @@ public final class ClientSetup {
         for (var skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer playerRenderer) {
                 playerRenderer.addLayer(new HolsterRenderLayer(playerRenderer));
+                // Надетая кобура — как броня, но на своём удалении от тела.
+                playerRenderer.addLayer(new HolsterArmorLayer(playerRenderer, event.getEntityModels()));
             }
         }
+    }
+
+    /** Модель нательной кобуры: торс, раздутый на 0.53 px, плюс подсумок. */
+    @SubscribeEvent
+    static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(HolsterArmorModel.LAYER, HolsterArmorModel::createLayer);
     }
 
     /** Кеш содержимого кобур чистится при отключении от сервера. */

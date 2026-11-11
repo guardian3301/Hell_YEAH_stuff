@@ -33,6 +33,22 @@ public class TacticalHolsterItem extends BeltSlotCurioItem {
         super(properties, tooltipKey);
     }
 
+    /**
+     * Кобура зачаровывается в столе и наковальней, хотя у неё нет прочности
+     * (в 1.21.1 стол требует {@code isEnchantable}, который по умолчанию
+     * завязан на прочность). Единственное доступное зачарование — «связь души»:
+     * оно одно указывает кобуру в {@code supported_items}.
+     */
+    @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return 9;
+    }
+
     /** Предмет, лежащий в кобуре (или EMPTY). */
     public static ItemStack getHolstered(ItemStack holster) {
         return holster.getOrDefault(ModDataComponents.HOLSTERED_ITEM.get(), ItemStack.EMPTY);

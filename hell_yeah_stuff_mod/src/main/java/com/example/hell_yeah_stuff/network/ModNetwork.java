@@ -17,12 +17,15 @@ public final class ModNetwork {
 
     @SubscribeEvent
     static void onRegisterPayloadHandlers(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        // Версия протокола поднята до 2: в HolsterSyncPayload добавлен флаг worn,
+        // поэтому клиент со старой сборкой несовместим и должен быть отсечён
+        // при подключении, а не падать на разборе пакета.
+        PayloadRegistrar registrar = event.registrar("2");
         registrar.playToServer(DashPayload.TYPE, DashPayload.STREAM_CODEC, ModNetwork::handleDash);
         registrar.playToServer(HolsterPayload.TYPE, HolsterPayload.STREAM_CODEC, ModNetwork::handleHolster);
         registrar.playToClient(HolsterSyncPayload.TYPE, HolsterSyncPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() ->
-                        ClientHolsterData.update(payload.playerId(), payload.holstered())));
+                        ClientHolsterData.update(payload.playerId(), payload.worn(), payload.holstered())));
     }
 
     private static void handleDash(DashPayload payload, IPayloadContext context) {

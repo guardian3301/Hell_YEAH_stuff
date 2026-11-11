@@ -57,7 +57,7 @@ public class HolsterRenderLayer extends RenderLayer<AbstractClientPlayer, Player
     // Значения подобраны в игре.
     private static final float HIP_X = -0.27F;
     private static final float HIP_Y = 0.75F;
-    private static final float HIP_Z = 0.1F;
+    private static final float HIP_Z = 0.13F;
     
     /**
      * Ориентация предмета на бедре: курс, тангаж и крен в градусах.
@@ -99,26 +99,12 @@ public class HolsterRenderLayer extends RenderLayer<AbstractClientPlayer, Player
      * <p>Углы включают ванильную базу, поэтому читаются как одна поза:
      * курс {@code 180} кладёт арбалет поперёк бедра, тангаж {@code 60}
      * наклоняет вперёд, крен {@code -90} доворачивает к игроку.
+     *  12z
      */
     private static final Adjust CROSSBOW_ADJUST = new Adjust(180.0F, 60.0F, -90.0F);
     private static final Adjust SWORD_ADJUST = new Adjust(-90.0F, 90.0F, -90.0F);
-
-    /**
-     * Инструменты ({@link DiggerItem}: кирка, топор, лопата, тяпка) — висят
-     * головой вниз вдоль бедра, рукоятью вверх.
-     *
-     * <p>Вынесены отдельно от мечей намеренно: у инструментов длинная рукоять
-     * и массивная голова на конце, поэтому одна и та же поза читается иначе.
-     * Курс {@code 180} разворачивает голову вниз, тангаж {@code 90} прижимает
-     * инструмент к бедру, крен {@code -90} доворачивает рабочей частью к игроку.
-     *
-     * <p>Значения подобраны «на глаз» и правятся здесь же: меняйте только эту
-     * строку — мечи ({@code SWORD_ADJUST}) и арбалеты ({@code CROSSBOW_ADJUST})
-     * от неё не поедут.
-     */
-    private static final Adjust TOOL_ADJUST = new Adjust(180.0F, 90.0F, -90.0F);
-
-    private static final Adjust DEFAULT_ADJUST = new Adjust(-90.0F, 60.0F, -90.0F);
+    private static final Adjust TOOL_ADJUST = new Adjust(90.0F, 90.0F, -90.0F);
+    private static final Adjust DEFAULT_ADJUST = new Adjust(-90.0F, 90.0F, -90.0F);
 
     /**
      * Множитель к масштабу из display-трансформа предмета.

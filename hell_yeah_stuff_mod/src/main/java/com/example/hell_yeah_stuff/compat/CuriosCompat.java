@@ -29,11 +29,30 @@ public final class CuriosCompat {
     private static Method stacksGetStacks;
     private static Method stacksGetSlots;
     private static Method stacksGetStackInSlot;
+    private static Method setEquippedCurio;
 
     private CuriosCompat() {}
 
     public static boolean hasCurio(LivingEntity entity, Item item) {
         return !findCurio(entity, item).isEmpty();
+    }
+
+    /**
+     * Кладёт предмет в первый слот указанного Curios-слота
+     * ({@code ICuriosItemHandler#setEquippedCurio}). false — Curios нет,
+     * слот не найден или версия API другая.
+     */
+    public static boolean equipCurio(LivingEntity entity, String slot, ItemStack stack) {
+        if (entity == null || stack == null || stack.isEmpty() || slot == null || !resolve()) return false;
+        if (setEquippedCurio == null) return false;
+        Object inventory = inventory(entity);
+        if (inventory == null) return false;
+        try {
+            setEquippedCurio.invoke(inventory, slot, 0, stack);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** Возвращает ItemStack первого найденного Curios-предмета (или EMPTY). */
@@ -132,6 +151,11 @@ public final class CuriosCompat {
                 stacksGetStacks = stacksHandler.getMethod("getStacks");
                 stacksGetSlots = dynamic.getMethod("getSlots");
                 stacksGetStackInSlot = dynamic.getMethod("getStackInSlot", int.class);
+                try {
+                    setEquippedCurio = handler.getMethod("setEquippedCurio", String.class, int.class, ItemStack.class);
+                } catch (Throwable ignored) {
+                    setEquippedCurio = null;
+                }
             } catch (Throwable t) {
                 getCuriosInventory = null;
                 findFirstCurio = null;
@@ -139,6 +163,7 @@ public final class CuriosCompat {
                 stacksGetStacks = null;
                 stacksGetSlots = null;
                 stacksGetStackInSlot = null;
+                setEquippedCurio = null;
             }
         }
         return getCuriosInventory != null && (getCurios != null || findFirstCurio != null);

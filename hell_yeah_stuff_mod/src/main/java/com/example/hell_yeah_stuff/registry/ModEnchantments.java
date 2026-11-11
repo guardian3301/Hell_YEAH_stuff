@@ -17,6 +17,7 @@ public final class ModEnchantments {
     public static final ResourceKey<Enchantment> AMETHYST_GRENADES = key("amethyst_grenades");
     public static final ResourceKey<Enchantment> DASH = key("dash");
     public static final ResourceKey<Enchantment> AMETHYST_CONDENSER = key("amethyst_condenser");
+    public static final ResourceKey<Enchantment> SOUL_BOUND = key("soul_bound");
 
     public static int level(ItemStack stack, Holder<Enchantment> enchantment) {
         return EnchantmentHelper.getEnchantmentsForCrafting(stack).getLevel(enchantment);
