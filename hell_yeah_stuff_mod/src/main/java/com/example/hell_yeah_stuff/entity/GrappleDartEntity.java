@@ -231,13 +231,11 @@ public class GrappleDartEntity extends AbstractArrow {
     }
 
     /**
-     * Максимальная длина троса для конкретного держателя: базовые 24 блока,
-     * с «Усиленной верёвкой» на ремне Curios — вдвое больше.
+     * Максимальная длина троса для держателя (базовые 24 блока; аксессуар,
+     * удваивавший её, удалён вместе с «Усиленной верёвкой»).
      */
     public static double maxRopeLength(LivingEntity holder) {
-        return CuriosCompat.hasCurio(holder, ModItems.REINFORCED_ROPE.get())
-                ? MAX_ROPE_LENGTH * 2.0D
-                : MAX_ROPE_LENGTH;
+        return MAX_ROPE_LENGTH;
     }
 
     /** Время (в тиках, с partialTicks) с момента зацепа — параметр t

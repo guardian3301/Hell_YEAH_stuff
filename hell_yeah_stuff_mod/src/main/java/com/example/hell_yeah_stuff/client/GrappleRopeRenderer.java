@@ -120,11 +120,6 @@ public final class GrappleRopeRenderer {
         Vec3 hand = armPose.hand();
         Vec3 dartPos = armPose.target();
 
-        // «Усиленная верёвка» на ремне Curios — трос владельца зелёный.
-        boolean reinforced = CuriosCompat.hasCurio(player, ModItems.REINFORCED_ROPE.get());
-        tintR = reinforced ? 80 : 255;
-        tintG = reinforced ? 230 : 255;
-        tintB = reinforced ? 80 : 255;
 
         Vec3 delta = hand.subtract(dartPos);
         float length = (float) delta.length();

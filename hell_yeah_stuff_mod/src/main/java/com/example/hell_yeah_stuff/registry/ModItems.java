@@ -71,11 +71,6 @@ public final class ModItems {
             () -> new BeltSlotCurioItem(new Item.Properties().stacksTo(1),
                     "tooltip.hell_yeah_stuff.block_magazine"));
 
-    // Усиленная верёвка — Curios-аксессуар слота «belt»: трос крюка-кошки вдвое длиннее.
-    public static final DeferredItem<Item> REINFORCED_ROPE = ITEMS.register("reinforced_rope",
-            () -> new BeltSlotCurioItem(new Item.Properties().stacksTo(1),
-                    "tooltip.hell_yeah_stuff.reinforced_rope"));
-
     // Тактическая кобура — Curios-аксессуар слота «belt»: хранит один инструмент/оружие (бинд V).
     public static final DeferredItem<Item> TACTICAL_HOLSTER = ITEMS.register("tactical_holster",
             () -> new TacticalHolsterItem(new Item.Properties().stacksTo(1),
