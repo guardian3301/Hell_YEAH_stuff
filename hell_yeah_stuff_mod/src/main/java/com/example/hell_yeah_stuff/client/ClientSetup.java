@@ -142,26 +142,16 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.IRON_BOLT.get(), IronBoltRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_BOLT.get(), AmethystBoltRenderer::new);
         event.registerEntityRenderer(ModEntities.SYRINGE_BOLT.get(), SyringeBoltRenderer::new);
-        event.registerEntityRenderer(ModEntities.SPECTRAL_CAPACITOR.get(),
-                context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.4F, false));
     }
 
     @SubscribeEvent
     static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.DASH_TRAIL.get(), sprites -> new DashTrailParticle.Provider(sprites));
-        // Одна большая частица разряда конденсатора.
-        event.registerSpriteSet(ModParticles.SPECTRAL_RUPTURE.get(),
-                sprites -> new SpectralRuptureParticle.Provider(sprites));
-        // Горизонтальный плейсхолдер, остающийся после разряда.
-        event.registerSpriteSet(ModParticles.SPECTRAL_AFTERMATH.get(),
-                sprites -> new SpectralAftermathParticle.Provider(sprites));
     }
 
     @SubscribeEvent
     static void onRegisterItemDecorations(RegisterItemDecorationsEvent event) {
         event.register(ModItems.MULTI_CROSSBOW.get(), new MagazineBarDecorator());
-        // Полоска заряда конденсатора — та же плашка, что у арбалетов.
-        event.register(ModItems.SPECTRAL_CAPACITOR.get(), new CapacitorBarDecorator());
     }
 
     @SubscribeEvent

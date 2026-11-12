@@ -68,6 +68,7 @@ public class GrappleDartEntity extends AbstractArrow {
     private static final EntityDataAccessor<Boolean> ROPE_ARM_LEFT =
             SynchedEntityData.defineId(GrappleDartEntity.class, EntityDataSerializers.BOOLEAN);
 
+
     /** Рука, из которой прямо сейчас стреляет MultiCrossbowItem
      *  (выставляется на время super.shoot — см. beginShot/endShot). */
     @Nullable
@@ -399,20 +400,20 @@ public class GrappleDartEntity extends AbstractArrow {
         super.onHitBlock(result);
         if (!this.level().isClientSide) {
             this.entityData.set(ANCHORED, true);
-            // Длина троса = дистанция до стрелка в момент зацепа:
-            // выстрелил с 20 блоков — висишь в 20 блоках от якоря.
-            // Считаем по МИРОВОЙ позиции якоря (учёт Sable саб-левелов).
-            Entity owner = this.getOwner();
-            Vec3 anchorWorld = this.anchorPosOrNull();
-            if (owner != null && anchorWorld != null) {
-                this.entityData.set(ROPE_LENGTH, (float) Mth.clamp(
-                        owner.position().add(0.0D, owner.getBbHeight() * 0.5D, 0.0D).distanceTo(anchorWorld),
-                        MIN_ROPE_LENGTH,
-                        owner instanceof LivingEntity livingOwner
-                                ? maxRopeLength(livingOwner) : MAX_ROPE_LENGTH));
-            }
-            // anchorWorld == null: поза саб-левела ещё не готова — длина
-            // остаётся дефолтной, серверный тик подождёт прогрузку.
+        // Длина троса = дистанция до стрелка в момент зацепа:
+        // выстрелил с 20 блоков — висишь в 20 блоках от якоря.
+        // Считаем по МИРОВОЙ позиции якоря (учёт Sable саб-левелов).
+        Entity owner = this.getOwner();
+        Vec3 anchorWorld = this.anchorPosOrNull();
+        if (owner != null && anchorWorld != null) {
+            this.entityData.set(ROPE_LENGTH, (float) Mth.clamp(
+                    owner.position().add(0.0D, owner.getBbHeight() * 0.5D, 0.0D).distanceTo(anchorWorld),
+                    MIN_ROPE_LENGTH,
+                    owner instanceof LivingEntity livingOwner
+                            ? maxRopeLength(livingOwner) : MAX_ROPE_LENGTH));
+        }
+        // anchorWorld == null: поза саб-левела ещё не готова — длина
+        // остаётся дефолтной, серверный тик подождёт прогрузку.
         }
     }
 

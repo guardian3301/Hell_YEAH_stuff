@@ -8,7 +8,6 @@ import com.example.hell_yeah_stuff.entity.DartEntity;
 import com.example.hell_yeah_stuff.entity.ExplosiveDartEntity;
 import com.example.hell_yeah_stuff.entity.GrappleDartEntity;
 import com.example.hell_yeah_stuff.entity.IronBoltEntity;
-import com.example.hell_yeah_stuff.entity.SpectralCapacitorEntity;
 import com.example.hell_yeah_stuff.entity.SyringeBoltEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -84,13 +83,6 @@ public final class ModEntities {
                             .updateInterval(20)
                             .build("syringe_bolt"));
 
-    public static final DeferredHolder<EntityType<?>, EntityType<SpectralCapacitorEntity>> SPECTRAL_CAPACITOR =
-            ENTITY_TYPES.register("spectral_capacitor",
-                    () -> EntityType.Builder.<SpectralCapacitorEntity>of(SpectralCapacitorEntity::new, MobCategory.MISC)
-                            .sized(0.35F, 0.35F)
-                            .clientTrackingRange(4)
-                            .updateInterval(10)
-                            .build("spectral_capacitor"));
 
     private ModEntities() {}
 }

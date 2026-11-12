@@ -64,9 +64,6 @@ public final class ModCreativeTabs {
                 new ItemStack(ModItems.EXPLOSIVE_DART.get()), BOTH);
         event.insertAfter(new ItemStack(ModItems.EXPLOSIVE_DART.get()),
                 new ItemStack(ModItems.GRAPPLE_DART.get()), BOTH);
-        // Граната — метательное: после крюка-кошки, в том же разделе боеприпасов.
-        event.insertAfter(new ItemStack(ModItems.GRAPPLE_DART.get()),
-                new ItemStack(ModItems.SPECTRAL_CAPACITOR.get()), BOTH);
 
         // Аксессуары: магазин и кобура — к броне, после незеритовых ботинок.
         event.insertAfter(new ItemStack(Items.NETHERITE_BOOTS),
@@ -85,9 +82,6 @@ public final class ModCreativeTabs {
                 new ItemStack(ModItems.BOWSTRING.get()), BOTH);
         event.insertAfter(new ItemStack(ModItems.BOWSTRING.get()),
                 new ItemStack(ModItems.CROSSBOW_BLOCK.get()), BOTH);
-        // Провод — сразу после медного слитка (рядом с остальными слитками).
-        event.insertAfter(new ItemStack(Items.COPPER_INGOT),
-                new ItemStack(ModItems.COPPER_WIRE.get()), BOTH);
     }
 
     private ModCreativeTabs() {}

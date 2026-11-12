@@ -10,7 +10,6 @@ import com.example.hell_yeah_stuff.item.GrappleDartItem;
 import com.example.hell_yeah_stuff.item.IronBoltItem;
 import com.example.hell_yeah_stuff.item.MultiCrossbowItem;
 import com.example.hell_yeah_stuff.item.RailCrossbowItem;
-import com.example.hell_yeah_stuff.item.SpectralCapacitorItem;
 import com.example.hell_yeah_stuff.item.SyringeBoltItem;
 import com.example.hell_yeah_stuff.item.TacticalHolsterItem;
 import net.minecraft.world.item.Item;
@@ -88,19 +87,4 @@ public final class ModItems {
     public static final DeferredItem<Item> CROSSBOW_BLOCK = ITEMS.register("crossbow_block",
             () -> new Item(new Item.Properties()));
 
-    /** Медный провод — ингредиент, обычный стак 64 (из слитка выходит 9 штук). */
-    public static final DeferredItem<Item> COPPER_WIRE = ITEMS.register("copper_wire",
-            () -> new Item(new Item.Properties()));
-
-    // ------------------------------------------------------------------
-    // Метательное
-    // ------------------------------------------------------------------
-
-    /**
-     * Спектральный конденсатор — граната, которую нельзя бросить сразу:
-     * её заряжает ХОДЬБА владельца (см. {@link com.example.hell_yeah_stuff.item.SpectralCapacitorItem}).
-     * Заряженная — бросается ПКМ, взрывается через 3 секунды после броска.
-     */
-    public static final DeferredItem<Item> SPECTRAL_CAPACITOR = ITEMS.register("spectral_capacitor",
-            () -> new SpectralCapacitorItem(new Item.Properties().stacksTo(1)));
 }

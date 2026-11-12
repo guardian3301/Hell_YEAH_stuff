@@ -38,9 +38,9 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
  * формула, что позирует руку модели (GrappleArmAnimator), включая зажим
  * угла — верёвка «приклеена» к ладони без рассинхрона.
  *
- * Сама лента — как раньше: четыре грани квадратной «трубы», текстура
- * rope_particle (колонки 6–9), узлы-кубики на концах, затухающая
- * стоячая волна после зацепа.
+ * Сама лента — квадратная «труба» из четырёх граней с текстурой rope.png
+ * (колонки 6–9) и затухающей стоячей волной после зацепа, узлы-кубики на
+ * закреплённых концах.
  */
 @EventBusSubscriber(modid = HellYeahStuffMod.MODID, value = Dist.CLIENT)
 public final class GrappleRopeRenderer {
@@ -54,14 +54,12 @@ public final class GrappleRopeRenderer {
     private static final float U0 = 6.0F / 16.0F;
     private static final float U1 = 9.0F / 16.0F;
 
+
     // ---- Колебания струны: y = A·sin(2π/l·x)·cos(ωt)·e^{-t/τ} ----
     /** A = WAVE_AMPLITUDE_REF / l — чем длиннее верёвка, тем меньше амплитуда. */
     private static final float WAVE_AMPLITUDE_REF = 1.5F;
     /** Потолок амплитуды на коротком тросе (блоков). */
     private static final float WAVE_AMPLITUDE_MAX = 0.2F;
-    /** Полуразмер узла на концах: куб со стороной в 1.5 раза больше
-     *  толщины верёвки (2·ROPE_RADIUS·1.5 / 2). */
-    private static final float KNOT_HALF = ROPE_RADIUS * 1.5F;
     /** UV узла: квадрат 3x3 пикселя (колонки 6..9, строки 0..3) —
      *  пиксельно-выровненный, 1:1 на квадратную грань куба, без растяжения. */
     private static final float KNOT_V0 = 0.0F / 16.0F;
@@ -127,17 +125,15 @@ public final class GrappleRopeRenderer {
             return; // страховка: не тянем ленту на «сырые» плотовые координаты
         }
 
-        // Ортонормальный базис вокруг оси верёвки — квадратное сечение 1:1.
+        float radius = ROPE_RADIUS;
+
+        // Ортонормальный базис вокруг оси троса: два взаимно перпендикулярных
+        // плеча. У верёвки они задают квадратное сечение «трубы», у цепи —
+        // две скрещённые плоскости.
         Vec3 dir = delta.scale(1.0D / length);
         Vec3 ref = Math.abs(dir.y) > 0.99D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
-        Vec3 side1 = dir.cross(ref).normalize().scale(ROPE_RADIUS);
-        Vec3 side2 = dir.cross(side1).normalize().scale(ROPE_RADIUS);
-
-        // Четыре угла квадратного сечения (полуширина ROPE_RADIUS по обеим осям).
-        Vec3 c1 = side1.add(side2);
-        Vec3 c2 = side1.subtract(side2);
-        Vec3 c3 = side1.scale(-1.0D).subtract(side2);
-        Vec3 c4 = side2.subtract(side1);
+        Vec3 side1 = dir.cross(ref).normalize().scale(radius);
+        Vec3 side2 = dir.cross(side1).normalize().scale(radius);
 
         // Затухающая стоячая волна (см. формулу «Колебания струны»):
         // концы (рука и дротик) закреплены: sin = 0 на краях.
@@ -162,52 +158,61 @@ public final class GrappleRopeRenderer {
         // Мировые координаты относительно камеры: начало — у дротика.
         poseStack.translate(dartPos.x - cam.x, dartPos.y - cam.y, dartPos.z - cam.z);
         PoseStack.Pose pose = poseStack.last();
-        // Четыре грани прямоугольной «трубы» верёвки.
-        ribbon(vc, pose, delta, c1, c2, length, waveDir, waveScale, light);
-        ribbon(vc, pose, delta, c2, c3, length, waveDir, waveScale, light);
-        ribbon(vc, pose, delta, c3, c4, length, waveDir, waveScale, light);
-        ribbon(vc, pose, delta, c4, c1, length, waveDir, waveScale, light);
+
+        // Верёвка — квадратная «труба» из четырёх граней.
+        Vec3 c1 = side1.add(side2);
+        Vec3 c2 = side1.subtract(side2);
+        Vec3 c3 = side1.scale(-1.0D).subtract(side2);
+        Vec3 c4 = side2.subtract(side1);
+        ribbon(vc, pose, delta, c1, c2, length, waveDir, waveScale, light, U0, U1);
+        ribbon(vc, pose, delta, c2, c3, length, waveDir, waveScale, light, U0, U1);
+        ribbon(vc, pose, delta, c3, c4, length, waveDir, waveScale, light, U0, U1);
+        ribbon(vc, pose, delta, c4, c1, length, waveDir, waveScale, light, U0, U1);
         // Узлы на закреплённых концах.
-        knot(vc, pose, Vec3.ZERO, dir, side1, side2, light); // у дротика
-        knot(vc, pose, delta, dir, side1, side2, light);     // у руки
+        float knotHalf = ROPE_RADIUS * 1.5F;
+        knot(vc, pose, Vec3.ZERO, dir, side1, side2, light, knotHalf, U0, U1); // у дротика
+        knot(vc, pose, delta, dir, side1, side2, light, knotHalf, U0, U1);     // у руки
         poseStack.popPose();
     }
 
     /**
      * Узел — куб с центром в точке end, ориентированный по осям верёвки
-     * (dir вдоль, side1/side2 поперёк). Сторона куба = 2·KNOT_HALF.
+     * (dir вдоль, side1/side2 поперёк). Сторона куба = 2·knotHalf.
      */
     private static void knot(VertexConsumer vc, PoseStack.Pose pose, Vec3 end,
-                             Vec3 dir, Vec3 side1, Vec3 side2, int light) {
-        Vec3 ax = dir.scale(KNOT_HALF);
-        Vec3 s1 = side1.normalize().scale(KNOT_HALF);
-        Vec3 s2 = side2.normalize().scale(KNOT_HALF);
+                             Vec3 dir, Vec3 side1, Vec3 side2, int light,
+                             float knotHalf, float u0, float u1) {
+        Vec3 ax = dir.scale(knotHalf);
+        Vec3 s1 = side1.normalize().scale(knotHalf);
+        Vec3 s2 = side2.normalize().scale(knotHalf);
 
-        quad(vc, pose, end.add(s2), ax, s1, light);
-        quad(vc, pose, end.subtract(s2), ax, s1, light);
-        quad(vc, pose, end.add(s1), ax, s2, light);
-        quad(vc, pose, end.subtract(s1), ax, s2, light);
-        quad(vc, pose, end.add(ax), s1, s2, light);
-        quad(vc, pose, end.subtract(ax), s1, s2, light);
+        quad(vc, pose, end.add(s2), ax, s1, light, u0, u1);
+        quad(vc, pose, end.subtract(s2), ax, s1, light, u0, u1);
+        quad(vc, pose, end.add(s1), ax, s2, light, u0, u1);
+        quad(vc, pose, end.subtract(s1), ax, s2, light, u0, u1);
+        quad(vc, pose, end.add(ax), s1, s2, light, u0, u1);
+        quad(vc, pose, end.subtract(ax), s1, s2, light, u0, u1);
     }
 
     /** Квадратная грань куба: центр center, полуоси ua и va.
-     *  UV — пиксельный квадрат 3x3 (U0..U1 x KNOT_V0..KNOT_V1), 1:1 на грань. */
+     *  UV — пиксельный квадрат 3x3 (u0..u1 x KNOT_V0..KNOT_V1), 1:1 на грань. */
     private static void quad(VertexConsumer vc, PoseStack.Pose pose, Vec3 center,
-                             Vec3 ua, Vec3 va, int light) {
-        vertex(vc, pose, center.subtract(ua).subtract(va), U0, KNOT_V0, light);
-        vertex(vc, pose, center.add(ua).subtract(va), U1, KNOT_V0, light);
-        vertex(vc, pose, center.add(ua).add(va), U1, KNOT_V1, light);
-        vertex(vc, pose, center.subtract(ua).add(va), U0, KNOT_V1, light);
+                             Vec3 ua, Vec3 va, int light, float u0, float u1) {
+        vertex(vc, pose, center.subtract(ua).subtract(va), u0, KNOT_V0, light);
+        vertex(vc, pose, center.add(ua).subtract(va), u1, KNOT_V0, light);
+        vertex(vc, pose, center.add(ua).add(va), u1, KNOT_V1, light);
+        vertex(vc, pose, center.subtract(ua).add(va), u0, KNOT_V1, light);
     }
 
     /**
      * Одна грань между двумя углами сечения: сегменты по ~1 блоку
      * (при активной волне — мельче), текстура тайлится по длине.
+     * u0..u1 — полоса текстуры на этой грани.
      */
     private static void ribbon(VertexConsumer vc, PoseStack.Pose pose,
                                Vec3 delta, Vec3 edgeA, Vec3 edgeB, float length,
-                               Vec3 waveDir, float waveScale, int light) {
+                               Vec3 waveDir, float waveScale, int light,
+                               float u0, float u1) {
         int segments = waveScale != 0.0F
                 ? Math.max(12, Mth.ceil(length * 2.0F))
                 : Math.max(1, Mth.ceil(length));
@@ -218,10 +223,10 @@ public final class GrappleRopeRenderer {
             Vec3 b = delta.scale(t1).add(waveOffset(waveDir, waveScale, t1));
             float v0 = length * t0;
             float v1 = length * t1;
-            vertex(vc, pose, a.add(edgeA), U0, v0, light);
-            vertex(vc, pose, a.add(edgeB), U1, v0, light);
-            vertex(vc, pose, b.add(edgeB), U1, v1, light);
-            vertex(vc, pose, b.add(edgeA), U0, v1, light);
+            vertex(vc, pose, a.add(edgeA), u0, v0, light);
+            vertex(vc, pose, a.add(edgeB), u1, v0, light);
+            vertex(vc, pose, b.add(edgeB), u1, v1, light);
+            vertex(vc, pose, b.add(edgeA), u0, v1, light);
         }
     }
 
