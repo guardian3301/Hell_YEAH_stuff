@@ -12,6 +12,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -89,6 +92,17 @@ public final class PhantomStrikeHandler {
                 || !target.isAlive() || target.isSpectator()
                 || target.level() != player.level()
                 || target.distanceToSqr(player) > RANGE * RANGE) {
+            sync(player, 0);
+            return;
+        }
+        // Стена между игроком и целью: рейкаст по непрозрачным блокам.
+        Vec3 eye = player.getEyePosition();
+        BlockHitResult blockHit = player.level().clip(new ClipContext(
+                eye, target.getEyePosition(), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, player));
+        if (blockHit.getType() != HitResult.Type.MISS
+                && blockHit.getLocation().distanceToSqr(eye)
+                        < eye.distanceToSqr(target.getEyePosition()) - 0.25D) {
             sync(player, 0);
             return;
         }

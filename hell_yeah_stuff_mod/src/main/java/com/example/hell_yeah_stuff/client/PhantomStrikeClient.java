@@ -21,8 +21,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.neoforged.api.distmarker.Dist;
@@ -76,18 +79,26 @@ public final class PhantomStrikeClient {
      *
      * <p>Ванильный {@code crosshairPickEntity} ищет цель только в пределах
      * 4.5–6 блоков ({@code getPickRange()}), поэтому дальность способности
-     * не работала — рейкаст свой, на всю дальность.
+     * не работала — рейкаст свой, на всю дальность. Луч обрезается первым
+     * непрозрачным полным блоком: сквозь стены цели нет.
      */
     public static LivingEntity currentTarget(Player player) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return null;
         double range = 35.0D;
         Vec3 start = player.getEyePosition();
-        Vec3 end = start.add(player.getLookAngle().scale(range));
-        AABB box = player.getBoundingBox()
-                .expandTowards(player.getLookAngle().scale(range))
-                .inflate(1.0D);
-        EntityHitResult hit = ProjectileUtil.getEntityHitResult(mc.level, player, start, end, box,
+        Vec3 view = player.getLookAngle();
+        Vec3 end = start.add(view.scale(range));
+
+        BlockHitResult blockHit = mc.level.clip(new ClipContext(
+                start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        double blockDist = blockHit.getType() == HitResult.Type.MISS
+                ? range
+                : blockHit.getLocation().distanceTo(start);
+
+        Vec3 entityEnd = start.add(view.scale(Math.min(range, blockDist)));
+        AABB box = player.getBoundingBox().expandTowards(view.scale(Math.min(range, blockDist))).inflate(1.0D);
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(mc.level, player, start, entityEnd, box,
                 e -> e instanceof LivingEntity living && e != player
                         && living.isAlive() && !living.isSpectator());
         if (hit == null || !(hit.getEntity() instanceof LivingEntity living)) return null;

@@ -50,7 +50,7 @@ public final class BackstabHandler {
         Vec3 targetLook = horizontal(target.getLookAngle());
         if (attackerLook.dot(targetLook) <= BEHIND_DOT) return;
 
-        int shadow = ModEnchantments.level(stack, ModEnchantments.SHADOW);
+        int shadow = ModEnchantments.level(stack, ModEnchantments.SNEAKY_STRIKE);
         float mult = (attacker.isCrouching() ? SNEAK_MULT : BACKSTAB_MULT)
                 + SHADOW_BONUS_PER_LEVEL * shadow;
         event.setAmount(event.getAmount() * mult);
@@ -66,7 +66,7 @@ public final class BackstabHandler {
         attacker.level().playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        int bleeding = ModEnchantments.level(stack, ModEnchantments.BLEEDING);
+        int bleeding = ModEnchantments.level(stack, ModEnchantments.JAGGED_STRIKE);
         if (bleeding > 0) {
             int duration = bleeding == 1 ? 60 : bleeding == 2 ? 100 : 140; // 3/5/7 сек
             target.addEffect(new MobEffectInstance(ModMobEffects.BLEEDING, duration, 0));

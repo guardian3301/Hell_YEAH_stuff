@@ -46,6 +46,8 @@ public final class StealthCloakCuriosRenderer {
     /** Накидка поверх брони: множитель модели поверх раздувания 1.0 px
      *  внешней брони — итог 1.05 px от тела. */
     private static final float SCALE = 1.05F;
+    /** Микроподъём рукавов (px), чтобы убрать совпадающие грани на плечах. */
+    private static final float SHOULDER_LIFT = 0.03F;
     /** Альфа призрака: 0x66 / 0xFF ≈ 0.4. */
     private static final int GHOST_COLOR = 0x66FFFFFF;
 
@@ -95,8 +97,10 @@ public final class StealthCloakCuriosRenderer {
             // добавляет сверху 0.05 px, чтобы накидка лежала ПОВЕРХ брони.
             model = new HumanoidModel<>(mc.getEntityModels().bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR));
         }
-        // Поза: копия от родительской модели игрока + хелперы Curios
-        // (приседание, повороты тела).
+        // Поза: копия от родительской модели игрока + повороты тела.
+        // translateIfSneaking/rotateIfSneaking НЕ вызываются: приседание уже
+        // внутри скопированной позы, повторное применение отрывало накидку
+        // от тела при приседании.
         if (parentModel instanceof HumanoidModel<?> humanoid) {
             @SuppressWarnings({"unchecked", "rawtypes"})
             HumanoidModel<LivingEntity> parent = (HumanoidModel) humanoid;
@@ -106,30 +110,44 @@ public final class StealthCloakCuriosRenderer {
             Class<?> rendererIf = Class.forName("top.theillusivec4.curios.api.client.ICurioRenderer");
             rendererIf.getMethod("followBodyRotations", LivingEntity.class, HumanoidModel[].class)
                     .invoke(null, entity, new HumanoidModel<?>[] {model});
-            rendererIf.getMethod("translateIfSneaking", PoseStack.class, LivingEntity.class)
-                    .invoke(null, poseStack, entity);
-            rendererIf.getMethod("rotateIfSneaking", PoseStack.class, LivingEntity.class)
-                    .invoke(null, poseStack, entity);
         } catch (Throwable ignored) {
             // Версия Curios без хелперов — рендер продолжается без них.
         }
-        poseStack.scale(SCALE, SCALE, SCALE);
-
         boolean ghost = entity instanceof Player p
                 && p == mc.player
                 && StealthCloakHandler.isGhost(p);
-        model.setAllVisible(false);
-        model.body.visible = true;
-        model.head.visible = true; // капюшон: пиксели головы в v 0..15 листа
-        model.rightArm.visible = true;
-        model.leftArm.visible = true; // рукава накидки
-
         RenderType renderType = ghost
                 ? RenderType.entityTranslucent(TEXTURE)
                 : RenderType.entityCutoutNoCull(TEXTURE);
         int color = ghost ? GHOST_COLOR : -1;
+
+        // Тело и капюшон — масштаб SCALE.
+        poseStack.pushPose();
+        poseStack.scale(SCALE, SCALE, SCALE);
+        poseStack.translate(0.0F, 0.03F / 16.0F, 0.0F);
+        model.setAllVisible(false);
+        model.body.visible = true;
+        model.head.visible = true; // капюшон: пиксели головы в v 0..15 листа
         VertexConsumer consumer = buffer.getBuffer(renderType);
         model.renderToBuffer(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, color);
+        poseStack.popPose();
+
+        // Рукава — отдельным проходом и чуть приподняты: верхние грани
+        // тела и рукавов совпадали по высоте и мерцали на плечах.
+        // В призраке рукава НЕ рисуются: полупрозрачный рукав проходит
+        // сквозь полупрозрачное тело (кубы пересекаются до центра торса) —
+        // двойной слой на плечах не убрать смещением.
+        if (!ghost) {
+            poseStack.pushPose();
+            poseStack.scale(SCALE, SCALE, SCALE);
+            poseStack.translate(0.0F, SHOULDER_LIFT / 16.0F, 0.0F);
+            model.setAllVisible(false);
+            model.rightArm.visible = true;
+            model.leftArm.visible = true; // рукава накидки
+            consumer = buffer.getBuffer(renderType);
+            model.renderToBuffer(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, color);
+            poseStack.popPose();
+        }
     }
 
     private StealthCloakCuriosRenderer() {}
