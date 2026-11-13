@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "order": 60,
+  "size": 1,
+  "icon": "curios:slot/empty_back_slot",
+  "add_cosmetic": true,
+  "render_toggle": true
+}

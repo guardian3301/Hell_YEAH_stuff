@@ -72,6 +72,8 @@ public final class ModCreativeTabs {
                 new ItemStack(ModItems.TACTICAL_HOLSTER.get()), BOTH);
         event.insertAfter(new ItemStack(ModItems.TACTICAL_HOLSTER.get()),
                 new ItemStack(ModItems.BACKSTAB_DAGGER.get()), BOTH);
+        event.insertAfter(new ItemStack(ModItems.BACKSTAB_DAGGER.get()),
+                new ItemStack(ModItems.STEALTH_CLOAK.get()), BOTH);
     }
 
     /**

@@ -1,0 +1,20 @@
+{
+  "anvil_cost": 4,
+  "description": {
+    "translate": "enchantment.hell_yeah_stuff.phantom_strike"
+  },
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 10
+  },
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 10
+  },
+  "max_level": 3,
+  "slots": [
+    "any"
+  ],
+  "supported_items": "hell_yeah_stuff:stealth_cloak",
+  "weight": 2
+}

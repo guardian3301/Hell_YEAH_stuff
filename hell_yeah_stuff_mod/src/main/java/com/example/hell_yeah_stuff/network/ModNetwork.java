@@ -23,9 +23,13 @@ public final class ModNetwork {
         PayloadRegistrar registrar = event.registrar("2");
         registrar.playToServer(DashPayload.TYPE, DashPayload.STREAM_CODEC, ModNetwork::handleDash);
         registrar.playToServer(HolsterPayload.TYPE, HolsterPayload.STREAM_CODEC, ModNetwork::handleHolster);
+        registrar.playToServer(PhantomStrikePayload.TYPE, PhantomStrikePayload.STREAM_CODEC, ModNetwork::handlePhantomStrike);
         registrar.playToClient(HolsterSyncPayload.TYPE, HolsterSyncPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         ClientHolsterData.update(payload.playerId(), payload.worn(), payload.holstered())));
+        registrar.playToClient(PhantomStrikeSyncPayload.TYPE, PhantomStrikeSyncPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() ->
+                        com.example.hell_yeah_stuff.client.PhantomStrikeClient.setCooldown(payload.remainingTicks())));
     }
 
     private static void handleDash(DashPayload payload, IPayloadContext context) {
@@ -40,6 +44,14 @@ public final class ModNetwork {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 HolsterHandler.tryServerHolster(player);
+            }
+        });
+    }
+
+    private static void handlePhantomStrike(PhantomStrikePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.example.hell_yeah_stuff.event.PhantomStrikeHandler.tryServerPhantomStrike(player, payload.targetId());
             }
         });
     }

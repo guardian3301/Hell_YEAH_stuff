@@ -22,6 +22,9 @@ public final class CuriosCompat {
     /** Слот ремня: см. data/hell_yeah_stuff/curios/slots/belt.json. */
     public static final String BELT_SLOT = "belt";
 
+    /** Слот спины: см. data/hell_yeah_stuff/curios/slots/back.json. */
+    public static final String BACK_SLOT = "back";
+
     private static boolean checked;
     private static Method getCuriosInventory;
     private static Method findFirstCurio;

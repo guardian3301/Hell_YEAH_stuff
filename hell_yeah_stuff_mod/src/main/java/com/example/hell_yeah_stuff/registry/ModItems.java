@@ -90,6 +90,25 @@ public final class ModItems {
             () -> new TacticalHolsterItem(new Item.Properties().stacksTo(1),
                     "tooltip.hell_yeah_stuff.tactical_holster"));
 
+    /**
+     * Материал скрытной накидки: защиты нет (это плащ, не броня),
+     * текстура слоя — {@code textures/models/armor/stealth_cloak_layer_1.png}.
+     */
+    public static final ArmorMaterial STEALTH_CLOAK_MATERIAL = new ArmorMaterial(
+            Map.of(),
+            0,
+            SoundEvents.ARMOR_EQUIP_LEATHER,
+            () -> Ingredient.EMPTY,
+            List.of(new ArmorMaterial.Layer(
+                    ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "stealth_cloak"))),
+            0.0F,
+            0.0F);
+
+    // Скрытная накидка — нагрудный плащ: зажатый Shift полностью отключает рендер игрока.
+    public static final DeferredItem<Item> STEALTH_CLOAK = ITEMS.register("stealth_cloak",
+            () -> new StealthCloakItem(new Item.Properties().stacksTo(1),
+                    "tooltip.hell_yeah_stuff.stealth_cloak"));
+
     /** Материал ножа: 200 прочности, без бонуса урона (урон задаёт предмет). */
     public static final Tier BACKSTAB_TIER = new Tier() {
         @Override

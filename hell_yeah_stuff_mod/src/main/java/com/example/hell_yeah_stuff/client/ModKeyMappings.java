@@ -35,6 +35,12 @@ public final class ModKeyMappings {
             GLFW.GLFW_KEY_V,
             "key.categories.hell_yeah_stuff");
 
+    public static final KeyMapping PHANTOM_STRIKE_KEY = new KeyMapping(
+            "key.hell_yeah_stuff.phantom_strike",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_R,
+            "key.categories.hell_yeah_stuff");
+
     private static final double DASH_STRENGTH = 1.1D;
     private static final double DASH_UP = 0.18D;
     private static long lastDashGameTime = -1000L;
@@ -45,6 +51,7 @@ public final class ModKeyMappings {
         static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
             event.register(DASH_KEY);
             event.register(HOLSTER_KEY);
+            event.register(PHANTOM_STRIKE_KEY);
         }
         private Registration() {}
     }
@@ -77,6 +84,19 @@ public final class ModKeyMappings {
         LocalPlayer player = mc.player;
         if (!pressed || player == null || mc.screen != null || player.isSpectator()) return;
         PacketDistributor.sendToServer(HolsterPayload.INSTANCE);
+    }
+
+    /** Фантомная рука: цель берём из прицела; валидацию делает сервер. */
+    @SubscribeEvent
+    static void onClientTickPhantomStrike(ClientTickEvent.Post event) {
+        boolean pressed = false;
+        while (PHANTOM_STRIKE_KEY.consumeClick()) pressed = true;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (!pressed || player == null || mc.screen != null || player.isSpectator()) return;
+        if (!(PhantomStrikeClient.currentTarget(player)
+                instanceof net.minecraft.world.entity.LivingEntity target)) return;
+        PacketDistributor.sendToServer(new com.example.hell_yeah_stuff.network.PhantomStrikePayload(target.getId()));
     }
 
     private ModKeyMappings() {}

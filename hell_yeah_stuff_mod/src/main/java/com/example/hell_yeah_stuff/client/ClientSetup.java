@@ -116,6 +116,8 @@ public final class ClientSetup {
                 playerRenderer.addLayer(new HolsterRenderLayer(playerRenderer));
                 // Надетая кобура — как броня, но на своём удалении от тела.
                 playerRenderer.addLayer(new HolsterArmorLayer(playerRenderer, event.getEntityModels()));
+                // Броня в призраке накидки: полупрозрачный рендер.
+                playerRenderer.addLayer(new StealthGhostArmorLayer(playerRenderer, event.getEntityModels()));
             }
         }
     }
@@ -124,6 +126,12 @@ public final class ClientSetup {
     @SubscribeEvent
     static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(HolsterArmorModel.LAYER, HolsterArmorModel::createLayer);
+    }
+
+    /** Регистрация рендерера накидки в Curios (только если Curios установлен). */
+    @SubscribeEvent
+    static void onClientSetupCurios(FMLClientSetupEvent event) {
+        event.enqueueWork(StealthCloakCuriosRenderer::register);
     }
 
     /** Кеш содержимого кобур чистится при отключении от сервера. */
