@@ -122,10 +122,16 @@ public final class ClientSetup {
         }
     }
 
-    /** Модель нательной кобуры: торс, раздутый на 0.53 px, плюс подсумок. */
+    /**
+     * Слои моделей мода: нательная кобура (торс, раздутый на 0.53 px, плюс
+     * подсумок) и накидка (торс/капюшон и рукава на 1.03 px — в прилипку к
+     * броне с зазором 0.03, торс на 1 px длиннее).
+     */
     @SubscribeEvent
     static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(HolsterArmorModel.LAYER, HolsterArmorModel::createLayer);
+        event.registerLayerDefinition(StealthCloakModel.LAYER, StealthCloakModel::createLayer);
+        event.registerLayerDefinition(StealthCloakModel.LAYER_BARE, StealthCloakModel::createBareLayer);
     }
 
     /** Регистрация рендерера накидки в Curios (только если Curios установлен). */
