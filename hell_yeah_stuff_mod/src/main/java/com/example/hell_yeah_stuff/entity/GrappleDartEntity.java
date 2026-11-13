@@ -112,8 +112,6 @@ public class GrappleDartEntity extends AbstractArrow {
     private static final double SWING_MAX_SPEED = 1.6D;
     /** Сила рывка при отцеплении (в направлении взгляда). */
     private static final double DETACH_DASH = 0.85D;
-    /** Рывок разрешён, только если взгляд в пределах ±60° от верёвки. */
-    private static final double DETACH_ANGLE_LIMIT_DEG = 60.0D;
     /** Минимальная вертикальная добавка рывка (подброс). */
     private static final double DETACH_DASH_UP = 0.25D;
     /** Запас сверх MAX, после которого трос рвётся. */
@@ -308,21 +306,12 @@ public class GrappleDartEntity extends AbstractArrow {
     public void applyDetachDash(LivingEntity living) {
         // Рывок только когда он имеет смысл: якорь ВЫШЕ ног игрока и игрок
         // не стоит на твёрдой земле. Якорь ниже или упор в пол — отцеп без рывка.
-        Vec3 body = living.position().add(0.0D, living.getBbHeight() * 0.5D, 0.0D);
         Vec3 anchor = this.anchorPosOrNull();
         if (living.onGround() || anchor == null || anchor.y < living.getY()) {
             living.fallDistance = 0.0F;
             return;
         }
         Vec3 look = living.getLookAngle();
-        // Рывок только в пределах ±60° от направления на якорь (вдоль верёвки):
-        // сильнее в сторону — верёвка тянет не туда, отцеп без рывка.
-        Vec3 toAnchor = anchor.subtract(body);
-        double cosLimit = Math.cos(Math.toRadians(DETACH_ANGLE_LIMIT_DEG));
-        if (look.dot(toAnchor.scale(1.0D / toAnchor.length())) < cosLimit) {
-            living.fallDistance = 0.0F;
-            return;
-        }
         Vec3 dash = new Vec3(look.x, Math.max(look.y, DETACH_DASH_UP), look.z)
                 .normalize().scale(DETACH_DASH);
         living.setDeltaMovement(living.getDeltaMovement().add(dash));

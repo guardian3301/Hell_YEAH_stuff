@@ -1,0 +1,20 @@
+{
+  "anvil_cost": 2,
+  "description": {
+    "translate": "enchantment.hell_yeah_stuff.bleeding"
+  },
+  "max_cost": {
+    "base": 15,
+    "per_level_above_first": 10
+  },
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 10
+  },
+  "max_level": 3,
+  "slots": [
+    "mainhand"
+  ],
+  "supported_items": "hell_yeah_stuff:backstab_dagger",
+  "weight": 5
+}

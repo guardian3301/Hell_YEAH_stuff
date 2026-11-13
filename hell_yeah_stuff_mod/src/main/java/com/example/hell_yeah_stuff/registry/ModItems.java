@@ -12,9 +12,24 @@ import com.example.hell_yeah_stuff.item.MultiCrossbowItem;
 import com.example.hell_yeah_stuff.item.RailCrossbowItem;
 import com.example.hell_yeah_stuff.item.SyringeBoltItem;
 import com.example.hell_yeah_stuff.item.TacticalHolsterItem;
+import com.example.hell_yeah_stuff.item.StealthCloakItem;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.List;
+import java.util.Map;
 
 public final class ModItems {
 
@@ -74,6 +89,46 @@ public final class ModItems {
     public static final DeferredItem<Item> TACTICAL_HOLSTER = ITEMS.register("tactical_holster",
             () -> new TacticalHolsterItem(new Item.Properties().stacksTo(1),
                     "tooltip.hell_yeah_stuff.tactical_holster"));
+
+    /** Материал ножа: 200 прочности, без бонуса урона (урон задаёт предмет). */
+    public static final Tier BACKSTAB_TIER = new Tier() {
+        @Override
+        public int getUses() {
+            return 200;
+        }
+
+        @Override
+        public float getSpeed() {
+            return 1.6F;
+        }
+
+        @Override
+        public float getAttackDamageBonus() {
+            return 0.0F;
+        }
+
+        @Override
+        public TagKey<Block> getIncorrectBlocksForDrops() {
+            return BlockTags.INCORRECT_FOR_IRON_TOOL;
+        }
+
+        @Override
+        public int getEnchantmentValue() {
+            return 10;
+        }
+
+        @Override
+        public Ingredient getRepairIngredient() {
+            return Ingredient.of(Items.IRON_INGOT);
+        }
+    };
+
+    // Кинжал в спину — урон 3, скорость атаки 2.0, прочность 200 (от Tier).
+    // Атрибуты: базовый урон игрока 1 + параметр 2 = 3; скорость 4 - 2 = 2.0.
+    public static final DeferredItem<Item> BACKSTAB_DAGGER = ITEMS.register("backstab_dagger",
+            () -> new SwordItem(BACKSTAB_TIER,
+                    new Item.Properties().stacksTo(1)
+                            .attributes(SwordItem.createAttributes(BACKSTAB_TIER, 2, -2.0F))));
 
     // ------------------------------------------------------------------
     // Ингредиенты для крафта арбалетов и болтов

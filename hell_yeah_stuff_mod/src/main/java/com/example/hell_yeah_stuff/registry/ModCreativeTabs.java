@@ -65,11 +65,13 @@ public final class ModCreativeTabs {
         event.insertAfter(new ItemStack(ModItems.EXPLOSIVE_DART.get()),
                 new ItemStack(ModItems.GRAPPLE_DART.get()), BOTH);
 
-        // Аксессуары: магазин и кобура — к броне, после незеритовых ботинок.
+        // Аксессуары: магазин, кобура, нож и накидка — к броне, после незеритовых ботинок.
         event.insertAfter(new ItemStack(Items.NETHERITE_BOOTS),
                 new ItemStack(ModItems.BLOCK_MAGAZINE.get()), BOTH);
         event.insertAfter(new ItemStack(ModItems.BLOCK_MAGAZINE.get()),
                 new ItemStack(ModItems.TACTICAL_HOLSTER.get()), BOTH);
+        event.insertAfter(new ItemStack(ModItems.TACTICAL_HOLSTER.get()),
+                new ItemStack(ModItems.BACKSTAB_DAGGER.get()), BOTH);
     }
 
     /**
