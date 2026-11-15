@@ -41,11 +41,9 @@ public final class ModTrades {
                 ModItems.IRON_BOLT.get(), 1, 16, 16, 5));
         event.getTrades().get(2).add(new VillagerTrades.ItemsForEmeralds(
                 ModItems.GRAPPLE_DART.get(), 2, 4, 12, 5));
-        // Уровень 3 — взрывные и аметистовые дротики.
+        // Уровень 3 — взрывные дротики.
         event.getTrades().get(3).add(new VillagerTrades.ItemsForEmeralds(
                 ModItems.EXPLOSIVE_DART.get(), 3, 8, 12, 10));
-        event.getTrades().get(3).add(new VillagerTrades.ItemsForEmeralds(
-                ModItems.AMETHYST_DART.get(), 2, 8, 12, 10));
         // Уровень 4 (эксперт) — мульти-арбалет.
         event.getTrades().get(4).add(new VillagerTrades.ItemsForEmeralds(
                 ModItems.MULTI_CROSSBOW.get(), 8, 1, 3, 15));
