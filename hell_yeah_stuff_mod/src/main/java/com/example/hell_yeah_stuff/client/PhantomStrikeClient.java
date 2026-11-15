@@ -68,8 +68,7 @@ public final class PhantomStrikeClient {
 
     /** Накидка с зачарованием надета и способность готова. */
     private static boolean isAvailable(Player player) {
-        ItemStack cloak = CuriosCompat.findCurioInSlot(player, CuriosCompat.BACK_SLOT,
-                ModItems.STEALTH_CLOAK.get());
+        ItemStack cloak = CuriosCompat.findCurio(player, ModItems.STEALTH_CLOAK.get());
         return isReady() && !cloak.isEmpty()
                 && ModEnchantments.level(cloak, ModEnchantments.PHANTOM_STRIKE) > 0;
     }

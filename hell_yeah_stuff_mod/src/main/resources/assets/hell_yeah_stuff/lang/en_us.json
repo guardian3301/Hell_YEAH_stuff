@@ -16,13 +16,10 @@
   "entity.hell_yeah_stuff.explosive_dart": "Explosive Dart",
   "entity.hell_yeah_stuff.grapple_dart": "Grapple Dart",
   "key.categories.hell_yeah_stuff": "Hell Yeah Stuff",
-    "item.hell_yeah_stuff.stealth_cloak": "Stealth Cloak",
-  "tooltip.hell_yeah_stuff.stealth_cloak": "Hold Shift to completely hide.",
-  "item.hell_yeah_stuff.backstab_dagger": "Backstab Dagger",
+  "item.hell_yeah_stuff.stealth_cloak": "Stealth Cloak",
   "enchantment.hell_yeah_stuff.sneaky_strike": "Sneaky Strike",
-  "enchantment.hell_yeah_stuff.jagged_strike": "Jagged Strike",
   "effect.hell_yeah_stuff.bleeding": "Bleeding",
-"item.hell_yeah_stuff.tactical_holster": "Tactical Holster",
+  "item.hell_yeah_stuff.tactical_holster": "Tactical Holster",
   "key.hell_yeah_stuff.phantom_strike": "Phantom Strike",
   "enchantment.hell_yeah_stuff.phantom_strike": "Phantom Strike",
   "tooltip.hell_yeah_stuff.detail.phantom_strike": "Press %s: teleport behind the aimed target within 35 blocks. Cooldown: 20/15/10 seconds by level.",
@@ -44,8 +41,6 @@
   "advancements.hell_yeah_stuff.pufferfish_syringe.description": "Fill a syringe with your blood right after eating a pufferfish.",
   "block.hell_yeah_stuff.sharp_amethyst_dust": "Sharp Amethyst Dust",
   "enchantment.hell_yeah_stuff.amethyst_condenser": "Amethyst Condenser",
-  "enchantment.hell_yeah_stuff.phantom_strike": "Phantom Strike",
-  "tooltip.hell_yeah_stuff.detail.phantom_strike": "Press %s: teleport behind the aimed target within 30 blocks. Cooldown: 20 seconds.",
   "enchantment.hell_yeah_stuff.soul_bound": "Soul Bound",
   "tooltip.hell_yeah_stuff.detail.soul_bound": "Keeps the holster and its contents on death.",
   "item.hell_yeah_stuff.bowstring": "Bowstring",
@@ -63,5 +58,7 @@
   "tooltip.hell_yeah_stuff.detail.syringe_bolt": "RMB — draw an effect from a potion or yourself.",
   "tooltip.hell_yeah_stuff.detail.amethyst_condenser": "Crystallizes amethyst projectiles in the rail when you have no ammo.",
   "tooltip.hell_yeah_stuff.detail.amethyst_grenades": "Turns amethyst shards into a contact projectile.",
-  "tooltip.hell_yeah_stuff.detail.dash": "Press %s to dash."
+  "tooltip.hell_yeah_stuff.detail.dash": "Press %s to dash.",
+  "tooltip.hell_yeah_stuff.detail.sneaky_strike": "Backstab: ×3 damage from behind (×3.5 while sneaking) plus 0.5 per level, and bleeding for 3/5/7 seconds by level.",
+  "tooltip.hell_yeah_stuff.detail.stealth_cloak": "Hold SHIFT to vanish completely: body, armor and items turn translucent."
 }

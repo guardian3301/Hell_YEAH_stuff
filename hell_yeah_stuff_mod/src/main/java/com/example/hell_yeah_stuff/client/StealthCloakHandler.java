@@ -21,6 +21,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
 /**
@@ -53,15 +54,43 @@ public final class StealthCloakHandler {
     private static final ItemStack[] STASHED = new ItemStack[EquipmentSlot.values().length];
     private static boolean stashActive;
 
+    /** Альфа призрака: 0x66 / 0xFF ≈ 0.4. */
+    public static final int GHOST_COLOR = 0x66FFFFFF;
+
+    /** Снятая на время призрачного рендера броня слота (EMPTY — слота нет). */
+    public static ItemStack stashedArmor(EquipmentSlot slot) {
+        ItemStack stashed = stashActive ? STASHED[slot.ordinal()] : null;
+        return stashed == null || stashed.isEmpty() ? ItemStack.EMPTY : stashed;
+    }
+
+    /** Обёртка буфера призрака: альфа вершин умножается на 0.4. */
+    public static MultiBufferSource ghostBuffer(MultiBufferSource parent) {
+        return rt -> new GhostVertexConsumer(parent.getBuffer(rt), 0x66 / 255.0F);
+    }
+
     /** Призрак на своей камере: накидка надета и флаг невидимости включён. */
     public static boolean isGhost(Player player) {
         return player.isInvisible() && isCloaked(player);
     }
 
-    /** Накидка надета в слоте Curios «body». */
+    /**
+     * Плечи брони (рукава нагрудника) скрыты у рендерящегося игрока —
+     * читается миксином {@code HumanoidArmorLayerMixin}. Ставится на
+     * {@code RenderLivingEvent.Pre} для каждого рендерящегося существа:
+     * игрок с накидкой — скрыты, моб или игрок без накидки — обычный
+     * рендер. Рендер однопоточный, статик безопасен.
+     */
+    public static boolean armorShouldersHidden;
+
+    @SubscribeEvent
+    static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?> event) {
+        armorShouldersHidden = event.getEntity() instanceof Player player && isCloaked(player);
+    }
+
+    /** Накидка надета в любом слоте Curios (curios:back, accessories:back и
+     *  прочие теги слотов) — поиск по всем слотам. */
     public static boolean isCloaked(Player player) {
-        return !CuriosCompat.findCurioInSlot(player, CuriosCompat.BACK_SLOT,
-                ModItems.STEALTH_CLOAK.get()).isEmpty();
+        return !CuriosCompat.findCurio(player, ModItems.STEALTH_CLOAK.get()).isEmpty();
     }
 
     /**
@@ -147,7 +176,7 @@ public final class StealthCloakHandler {
         if (event.getHand() == InteractionHand.OFF_HAND) return; // пустая вторая рука лишняя
 
         PoseStack poseStack = event.getPoseStack();
-        MultiBufferSource buffer = new AlphaBufferSource(event.getMultiBufferSource(), 0.4F);
+        MultiBufferSource buffer = ghostBuffer(event.getMultiBufferSource());
         int light = event.getPackedLight();
         HumanoidArm arm = event.getHand() == InteractionHand.MAIN_HAND
                 ? mc.options.mainHand().get()
@@ -183,59 +212,4 @@ public final class StealthCloakHandler {
 
     private StealthCloakHandler() {}
 
-    /** Буфер, умножающий альфу вершин: призрачный рендер. */
-    private record AlphaBufferSource(MultiBufferSource parent, float alpha)
-            implements MultiBufferSource {
-
-        @Override
-        public VertexConsumer getBuffer(net.minecraft.client.renderer.RenderType renderType) {
-            return new Wrap(parent.getBuffer(renderType), alpha);
-        }
-
-        private static final class Wrap implements VertexConsumer {
-            private final VertexConsumer parent;
-            private final float alpha;
-
-            Wrap(VertexConsumer parent, float alpha) {
-                this.parent = parent;
-                this.alpha = alpha;
-            }
-
-            @Override
-            public VertexConsumer setColor(int r, int g, int b, int a) {
-                parent.setColor(r, g, b, Math.max(0, (int) (a * alpha)));
-                return this;
-            }
-
-            @Override
-            public VertexConsumer addVertex(float x, float y, float z) {
-                parent.addVertex(x, y, z);
-                return this;
-            }
-
-            @Override
-            public VertexConsumer setUv(float u, float v) {
-                parent.setUv(u, v);
-                return this;
-            }
-
-            @Override
-            public VertexConsumer setUv1(int u, int v) {
-                parent.setUv1(u, v);
-                return this;
-            }
-
-            @Override
-            public VertexConsumer setUv2(int u, int v) {
-                parent.setUv2(u, v);
-                return this;
-            }
-
-            @Override
-            public VertexConsumer setNormal(float x, float y, float z) {
-                parent.setNormal(x, y, z);
-                return this;
-            }
-        }
-    }
 }

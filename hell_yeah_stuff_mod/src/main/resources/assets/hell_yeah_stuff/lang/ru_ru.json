@@ -16,13 +16,10 @@
   "entity.hell_yeah_stuff.explosive_dart": "Взрывной дротик",
   "entity.hell_yeah_stuff.grapple_dart": "Цепкий дротик",
   "key.categories.hell_yeah_stuff": "Hell Yeah Stuff",
-    "item.hell_yeah_stuff.stealth_cloak": "Скрытная накидка",
-  "tooltip.hell_yeah_stuff.stealth_cloak": "Зажмите Shift, чтобы полностью скрыться.",
-  "item.hell_yeah_stuff.backstab_dagger": "Кинжал в спину",
+  "item.hell_yeah_stuff.stealth_cloak": "Скрытная накидка",
   "enchantment.hell_yeah_stuff.sneaky_strike": "Подлый удар",
-  "enchantment.hell_yeah_stuff.jagged_strike": "Зазубренный удар",
   "effect.hell_yeah_stuff.bleeding": "Кровотечение",
-"item.hell_yeah_stuff.tactical_holster": "Тактическая кобура",
+  "item.hell_yeah_stuff.tactical_holster": "Тактическая кобура",
   "key.hell_yeah_stuff.phantom_strike": "Фантомная рука",
   "enchantment.hell_yeah_stuff.phantom_strike": "Фантомная рука",
   "tooltip.hell_yeah_stuff.detail.phantom_strike": "Нажмите %s: телепорт за спину цели в прицеле в радиусе 35 блоков. Кулдаун: 20/15/10 секунд по уровню.",
@@ -44,8 +41,6 @@
   "advancements.hell_yeah_stuff.pufferfish_syringe.description": "Наполните шприц своей кровью сразу после того, как съели рыбу-ежа.",
   "block.hell_yeah_stuff.sharp_amethyst_dust": "Острая аметистовая пыль",
   "enchantment.hell_yeah_stuff.amethyst_condenser": "Аметистовый конденсатор",
-  "enchantment.hell_yeah_stuff.phantom_strike": "Фантомная рука",
-  "tooltip.hell_yeah_stuff.detail.phantom_strike": "Нажмите %s: телепорт за спину цели в прицеле в радиусе 30 блоков. Кулдаун: 20 секунд.",
   "enchantment.hell_yeah_stuff.soul_bound": "Связь души",
   "tooltip.hell_yeah_stuff.detail.soul_bound": "Кобура с содержимым остаётся на вас после смерти.",
   "item.hell_yeah_stuff.bowstring": "Тетива",
@@ -63,5 +58,7 @@
   "tooltip.hell_yeah_stuff.detail.syringe_bolt": "ПКМ — забор эффекта из зелья или себя.",
   "tooltip.hell_yeah_stuff.detail.amethyst_condenser": "Кристаллизует аметистовые снаряды на рельсе при отсутствии амуниции.",
   "tooltip.hell_yeah_stuff.detail.amethyst_grenades": "Преобразует аметистовые осколки в контактный снаряд.",
-  "tooltip.hell_yeah_stuff.detail.dash": "Для рывка нажмите %s."
+  "tooltip.hell_yeah_stuff.detail.dash": "Для рывка нажмите %s.",
+  "tooltip.hell_yeah_stuff.detail.sneaky_strike": "Удар в спину: ×3 к урону (в приседе ×3.5) плюс 0.5 за уровень, и кровотечение на 3/5/7 секунд по уровню.",
+  "tooltip.hell_yeah_stuff.detail.stealth_cloak": "Зажмите SHIFT — полное исчезновение: тело, броня и предметы становятся полупрозрачными."
 }

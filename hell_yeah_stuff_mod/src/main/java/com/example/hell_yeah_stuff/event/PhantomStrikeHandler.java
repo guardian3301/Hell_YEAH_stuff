@@ -80,8 +80,7 @@ public final class PhantomStrikeHandler {
             sync(player, remaining);
             return;
         }
-        ItemStack cloak = CuriosCompat.findCurioInSlot(player, CuriosCompat.BACK_SLOT,
-                ModItems.STEALTH_CLOAK.get());
+        ItemStack cloak = CuriosCompat.findCurio(player, ModItems.STEALTH_CLOAK.get());
         int level = cloak.isEmpty() ? 0 : ModEnchantments.level(cloak, ModEnchantments.PHANTOM_STRIKE);
         if (level <= 0) {
             sync(player, 0);

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "hell_yeah_stuff:item/backstab_dagger"
-  }
-}

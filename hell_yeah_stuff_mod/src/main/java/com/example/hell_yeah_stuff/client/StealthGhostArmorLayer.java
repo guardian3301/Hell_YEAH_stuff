@@ -38,8 +38,8 @@ public class StealthGhostArmorLayer extends RenderLayer<AbstractClientPlayer, Pl
     /** Альфа призрака: 0x66 / 0xFF ≈ 0.4. */
     private static final int GHOST_ALPHA = 0x66;
 
-    private static final EquipmentSlot[] ARMOR_SLOTS = {
-            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    private static final EquipmentSlot[] GHOST_ARMOR_SLOTS = {
+            EquipmentSlot.HEAD, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private final HumanoidModel<AbstractClientPlayer> inner;
     private final HumanoidModel<AbstractClientPlayer> outer;
@@ -58,8 +58,11 @@ public class StealthGhostArmorLayer extends RenderLayer<AbstractClientPlayer, Pl
         if (player != Minecraft.getInstance().player) return; // остальные игрока не видят
         if (!StealthCloakHandler.isGhost(player)) return;
 
-        for (EquipmentSlot slot : ARMOR_SLOTS) {
-            ItemStack stack = player.getItemBySlot(slot);
+        // Шлем, поножи и сапоги — из снятой на время рендера брони (слоты
+        // в рендере пустые). Нагрудник намеренно не рисуется: торс накидки
+        // (1.03 px) снаружи него, полупрозрачные грани дали бы двойной слой.
+        for (EquipmentSlot slot : GHOST_ARMOR_SLOTS) {
+            ItemStack stack = StealthCloakHandler.stashedArmor(slot);
             if (!(stack.getItem() instanceof ArmorItem armorItem)) continue;
             if (armorItem.getEquipmentSlot() != slot) continue;
 

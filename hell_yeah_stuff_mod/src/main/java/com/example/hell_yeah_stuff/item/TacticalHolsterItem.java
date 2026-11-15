@@ -1,6 +1,7 @@
 package com.example.hell_yeah_stuff.item;
 
 import com.example.hell_yeah_stuff.HellYeahStuffMod;
+import com.example.hell_yeah_stuff.config.HolsterItemConfig;
 import com.example.hell_yeah_stuff.registry.ModDataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -66,13 +67,8 @@ public class TacticalHolsterItem extends BeltSlotCurioItem {
     /** Кобура принимает инструменты и оружие: мечи, кирки/топоры/лопаты/тяпки, луки, арбалеты, трезубец, булаву + тег. */
     public static boolean isValidForHolster(ItemStack stack) {
         if (stack.isEmpty()) return false;
-        Item item = stack.getItem();
-        return stack.is(HOLSTERABLE_TAG)
-                || item instanceof SwordItem
-                || item instanceof DiggerItem
-                || item instanceof BowItem
-                || item instanceof CrossbowItem
-                || item instanceof TridentItem
-                || item instanceof MaceItem;
+        // Список разрешённых и их повороты — в конфиге
+        // config/hell_yeah_stuff/holster_items.json (перезагрузка: /reload).
+        return HolsterItemConfig.isAllowed(stack);
     }
 }

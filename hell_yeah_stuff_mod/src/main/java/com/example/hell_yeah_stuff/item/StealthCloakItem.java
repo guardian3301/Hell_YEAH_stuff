@@ -1,11 +1,7 @@
 package com.example.hell_yeah_stuff.item;
 
-import java.util.List;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 
 /**
  * Скрытная накидка — аксессуар слота Curios «body» (туловище).
@@ -14,14 +10,15 @@ import net.minecraft.world.item.TooltipFlag;
  * <p>Механика скрытности — клиентская (см.
  * {@link com.example.hell_yeah_stuff.client.StealthCloakHandler}); рендер на
  * спине поверх брони — {@link com.example.hell_yeah_stuff.client.StealthCloakCuriosRenderer}.
+ *
+ * <p>Подсказка по SHIFT добавляется клиентским
+ * {@link com.example.hell_yeah_stuff.client.ItemTooltipHandler}, как у остальных
+ * предметов мода.
  */
 public class StealthCloakItem extends Item {
 
-    private final String tooltipKey;
-
-    public StealthCloakItem(Properties properties, String tooltipKey) {
+    public StealthCloakItem(Properties properties) {
         super(properties);
-        this.tooltipKey = tooltipKey;
     }
 
     /** Накидка зачаровывается в столе и наковальней (см. TacticalHolsterItem). */
@@ -33,11 +30,5 @@ public class StealthCloakItem extends Item {
     @Override
     public int getEnchantmentValue() {
         return 9;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(this.tooltipKey).withStyle(ChatFormatting.GRAY));
-        super.appendHoverText(stack, context, tooltip, flag);
     }
 }

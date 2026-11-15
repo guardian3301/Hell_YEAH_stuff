@@ -60,6 +60,9 @@ public final class ItemTooltipHandler {
         if (stack.is(ModItems.SYRINGE_BOLT.get())) {
             details.add(ShiftTooltip.detail(DETAIL + "syringe_bolt"));
         }
+        if (stack.is(ModItems.STEALTH_CLOAK.get())) {
+            details.add(ShiftTooltip.detail(DETAIL + "stealth_cloak"));
+        }
     }
 
     /** Подробности зачарований мода — только у предметов, на которых они есть. */
@@ -78,6 +81,9 @@ public final class ItemTooltipHandler {
         if (ModEnchantments.level(stack, ModEnchantments.PHANTOM_STRIKE) > 0) {
             details.add(ShiftTooltip.detail(DETAIL + "phantom_strike",
                     ModKeyMappings.PHANTOM_STRIKE_KEY.getTranslatedKeyMessage()));
+        }
+        if (ModEnchantments.level(stack, ModEnchantments.SNEAKY_STRIKE) > 0) {
+            details.add(ShiftTooltip.detail(DETAIL + "sneaky_strike"));
         }
     }
 

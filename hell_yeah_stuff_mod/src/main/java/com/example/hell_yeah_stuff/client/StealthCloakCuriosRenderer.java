@@ -96,16 +96,15 @@ public final class StealthCloakCuriosRenderer {
         Model parentModel = ((net.minecraft.client.renderer.entity.RenderLayerParent<?, ?>) parentObj).getModel();
 
         if (model == null) {
-            // Раздувание по частям: торс и рукава 1.03 — см. StealthCloakModel.
+            // Раздувание по частям: торс 1.03, рукава 0.52 — см. StealthCloakModel.
             model = new StealthCloakModel<>(mc.getEntityModels().bakeLayer(StealthCloakModel.LAYER));
             bareModel = new StealthCloakModel<>(mc.getEntityModels().bakeLayer(StealthCloakModel.LAYER_BARE));
         }
-        // Нагрудник — причина тонкой версии накидки: с ним рукав держится на
-        // 1.03 px (в прилипку к броне с зазором 0.03), без него садится к
-        // скину (0.28) и становится заметно тоньше. Проверяется занятость
-        // слота CHEST, а не `instanceof ArmorItem`: элитры и модовые
-        // нагрудники тоже рисуются вокруг торса, и тонкая накидка проткнула
-        // бы их.
+        // Нагрудник — причина толстой версии накидки: торс накидки (1.03)
+        // обязан быть снаружи нагрудника, поэтому и рукав толще скина.
+        // Без нагрудника — тонкая версия над вторым слоем скина. Проверяется
+        // занятость слота CHEST, а не `instanceof ArmorItem`: элитры и
+        // модовые нагрудники тоже рисуются вокруг торса.
         boolean armored = !entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
         StealthCloakModel<LivingEntity> active = armored ? model : bareModel;
         // Поза: копия от родительской модели игрока + повороты тела.
@@ -142,18 +141,13 @@ public final class StealthCloakCuriosRenderer {
 
         // Рукава. Верхние грани торса и рукавов в мире лежат на одной высоте,
         // поэтому при одинаковом раздувании они бы совпали и мерцали на
-        // плечах. Здесь это разведено: пивот рукава поднят на ARM_LIFT, а
-        // зазор выровнен с торсом (1.03 — в прилипку к броне с шагом 0.03).
-        // В призраке рукава НЕ рисуются: полупрозрачный рукав проходит
-        // сквозь полупрозрачное тело, двойной слой на плечах смещением
-        // не убрать.
-        if (!ghost) {
-            active.setAllVisible(false);
-            active.rightArm.visible = true;
-            active.leftArm.visible = true; // рукава накидки
-            consumer = buffer.getBuffer(renderType);
-            active.renderToBuffer(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, color);
-        }
+        // плечах. Здесь это разведено: рукава тоньше торса (0.52 против 1.03).
+        // В призраке рукава рисуются тоже — полупрозрачными, как всё остальное.
+        active.setAllVisible(false);
+        active.rightArm.visible = true;
+        active.leftArm.visible = true; // рукава накидки
+        consumer = buffer.getBuffer(renderType);
+        active.renderToBuffer(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, color);
     }
 
     private StealthCloakCuriosRenderer() {}

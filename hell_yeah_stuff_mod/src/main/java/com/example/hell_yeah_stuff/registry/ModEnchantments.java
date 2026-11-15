@@ -20,7 +20,6 @@ public final class ModEnchantments {
     public static final ResourceKey<Enchantment> SOUL_BOUND = key("soul_bound");
     public static final ResourceKey<Enchantment> PHANTOM_STRIKE = key("phantom_strike");
     public static final ResourceKey<Enchantment> SNEAKY_STRIKE = key("sneaky_strike");
-    public static final ResourceKey<Enchantment> JAGGED_STRIKE = key("jagged_strike");
 
     public static int level(ItemStack stack, Holder<Enchantment> enchantment) {
         return EnchantmentHelper.getEnchantmentsForCrafting(stack).getLevel(enchantment);

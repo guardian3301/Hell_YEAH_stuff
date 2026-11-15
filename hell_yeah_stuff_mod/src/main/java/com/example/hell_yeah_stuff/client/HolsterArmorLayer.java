@@ -52,7 +52,9 @@ public class HolsterArmorLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         // Кобура не надета — слоя нет вовсе (не путать с «надета, но пуста»).
         if (!ClientHolsterData.isWorn(player.getUUID())) return;
-        if (player.isInvisible()) return;
+        // Призрак (клиентский флаг невидимости) не скрывает кобуру — она
+        // рисуется полупрозрачно, как всё остальное.
+        if (player.isInvisible() && !StealthCloakHandler.isGhost(player)) return;
 
         // Поза — от родительской модели: тот же наклон, присед и поворот корпуса.
         this.getParentModel().copyPropertiesTo(this.model);
@@ -60,7 +62,14 @@ public class HolsterArmorLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         this.model.setAllVisible(false);
         this.model.body.visible = true;
 
-        VertexConsumer consumer = buffer.getBuffer(RenderType.armorCutoutNoCull(TEXTURE));
-        this.model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, -1);
+        // Призрак: пояс кобуры полупрозрачный, как тело и броня.
+        boolean ghost = StealthCloakHandler.isGhost(player);
+        RenderType renderType = ghost
+                ? RenderType.entityTranslucent(TEXTURE)
+                : RenderType.armorCutoutNoCull(TEXTURE);
+        int color = ghost ? StealthCloakHandler.GHOST_COLOR : -1;
+
+        VertexConsumer consumer = buffer.getBuffer(renderType);
+        this.model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, color);
     }
 }
