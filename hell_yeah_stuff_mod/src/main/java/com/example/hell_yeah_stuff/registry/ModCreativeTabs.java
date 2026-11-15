@@ -50,20 +50,20 @@ public final class ModCreativeTabs {
         event.insertAfter(new ItemStack(ModItems.RAIL_CROSSBOW.get()),
                 new ItemStack(ModItems.MULTI_CROSSBOW.get()), BOTH);
 
-        // Боеприпасы: болты и дротики — к стрелам, после обычной стрелы.
+        // Боеприпасы: дротики и болты — к стрелам, после обычной стрелы.
         // Аметистового болта здесь нет: он не снаряд для игрока, а
         // «placeholder»-боеприпас, который рельсовый арбалет генерирует сам
         // (аметистовый конденсатор), поэтому в креативе ему делать нечего.
         event.insertAfter(new ItemStack(Items.ARROW),
-                new ItemStack(ModItems.IRON_BOLT.get()), BOTH);
-        event.insertAfter(new ItemStack(ModItems.IRON_BOLT.get()),
-                new ItemStack(ModItems.SYRINGE_BOLT.get()), BOTH);
-        event.insertAfter(new ItemStack(ModItems.SYRINGE_BOLT.get()),
                 new ItemStack(ModItems.DART.get()), BOTH);
         event.insertAfter(new ItemStack(ModItems.DART.get()),
                 new ItemStack(ModItems.EXPLOSIVE_DART.get()), BOTH);
         event.insertAfter(new ItemStack(ModItems.EXPLOSIVE_DART.get()),
                 new ItemStack(ModItems.GRAPPLE_DART.get()), BOTH);
+        event.insertAfter(new ItemStack(ModItems.GRAPPLE_DART.get()),
+                new ItemStack(ModItems.IRON_BOLT.get()), BOTH);
+        event.insertAfter(new ItemStack(ModItems.IRON_BOLT.get()),
+                new ItemStack(ModItems.SYRINGE_BOLT.get()), BOTH);
 
         // Аксессуары: магазин, кобура и накидка — к броне, после незеритовых ботинок.
         event.insertAfter(new ItemStack(Items.NETHERITE_BOOTS),

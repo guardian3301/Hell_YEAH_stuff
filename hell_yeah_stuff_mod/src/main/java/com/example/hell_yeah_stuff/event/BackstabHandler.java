@@ -22,7 +22,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  *
  * <p>Удар считается ударом в спину, когда горизонтальные взгляды атакующего
  * и цели смотрят в одну сторону: {@code dot(look_a, look_t) > 0.5}. Множитель:
- * ×3 (×3.5 в приседании) плюс 0.5 за каждый уровень. После удара накладывается
+ * ×2 (×2.5 в приседании) плюс 0.5 за каждый уровень. После удара накладывается
  * «Кровотечение» — 1 урон/сек, длительность 3/5/7 секунд по уровню.
  */
 @EventBusSubscriber(modid = HellYeahStuffMod.MODID)
@@ -31,9 +31,9 @@ public final class BackstabHandler {
     /** Порог «удар в спину»: скалярное произведение горизонтальных взглядов. */
     private static final double BEHIND_DOT = 0.5D;
     /** Множитель бэкстеба. */
-    private static final float BACKSTAB_MULT = 3.0F;
+    private static final float BACKSTAB_MULT = 2.0F;
     /** Множитель бэкстеба в приседании. */
-    private static final float SNEAK_MULT = 3.5F;
+    private static final float SNEAK_MULT = 2.5F;
     /** Прибавка множителя за уровень «Подлого удара». */
     private static final float LEVEL_BONUS_PER_LEVEL = 0.5F;
 

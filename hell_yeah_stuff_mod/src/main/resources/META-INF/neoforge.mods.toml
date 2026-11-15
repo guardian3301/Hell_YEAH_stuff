@@ -8,10 +8,12 @@ modId = "hell_yeah_stuff"
 version = "1.0.0"
 displayName = "Hell Yeah Stuff"
 description = '''
-Mini crossbow with darts (regular, explosive, grapple) and rifles (iron / amethyst).
-Dying Light 2 style grappling hook.
-'''
-authors = "you"
+Multi and rail crossbows with darts, bolts and amethyst ammo, battle syringe,
+tactical holster and stealth cloak. Phantom strike, sneaky strike, soul bound
+and other enchantments. Dying Light 2 style grapple dart.
+''"
+authors = "guardianscode"
+displayURL = "https://github.com/guardian3301/hell_yeah_grass-"
 
 # 21.1.x — вся ветка NeoForge для Minecraft 1.21.1.
 [[dependencies.hell_yeah_stuff]]
