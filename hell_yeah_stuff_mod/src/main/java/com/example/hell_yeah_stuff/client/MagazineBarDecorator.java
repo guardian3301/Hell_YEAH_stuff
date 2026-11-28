@@ -34,7 +34,7 @@ public final class MagazineBarDecorator implements IItemDecorator {
         if (charges <= 0) {
             return false;
         }
-        // Шкала прочности занимает y+13..y+15 — рисуем на 2px выше неё.
+        // Шкала прочности занимает y+13..y+15 — рисуем на 3px выше неё.
         int x = xOffset + 2;
         int y = yOffset + 10;
         // Поверх предмета (иначе полоска прячется за спрайтом).

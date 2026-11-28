@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SIS",
+    "IRI",
+    " H "
+  ],
+  "key": {
+    "S": { "item": "minecraft:stick" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone" },
+    "H": { "item": "minecraft:tripwire_hook" }
+  },
+  "result": {
+    "id": "hell_yeah_stuff:block_magazine",
+    "count": 1
+  }
+}

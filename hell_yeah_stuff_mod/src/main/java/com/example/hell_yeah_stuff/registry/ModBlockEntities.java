@@ -3,7 +3,6 @@ package com.example.hell_yeah_stuff.registry;
 import com.example.hell_yeah_stuff.HellYeahStuffMod;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**

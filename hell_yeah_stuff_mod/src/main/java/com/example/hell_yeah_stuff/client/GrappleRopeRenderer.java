@@ -1,9 +1,7 @@
 package com.example.hell_yeah_stuff.client;
 
 import com.example.hell_yeah_stuff.HellYeahStuffMod;
-import com.example.hell_yeah_stuff.compat.CuriosCompat;
-import com.example.hell_yeah_stuff.entity.GrappleDartEntity;
-import com.example.hell_yeah_stuff.registry.ModItems;
+import com.example.hell_yeah_stuff.entity.GrappleBoltEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -23,13 +21,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 /**
- * Верёвка цепкого дротика — ОТДЕЛЬНЫЙ мировой рендер-проход
+ * Верёвка цепкого болта — ОТДЕЛЬНЫЙ мировой рендер-проход
  * (RenderLevelStageEvent.AFTER_ENTITIES), а не часть рендера сущности:
  *
- * 1. Трос виден ВСЕГДА — даже когда сам дротик за фрустумом камеры
+ * 1. Трос виден ВСЕГДА — даже когда сам болт за фрустумом камеры
  *    (смотришь вниз на качелях — верёвка над головой не пропадает).
  * 2. Вся геометрия считается в ЧИСТЫХ мировых координатах относительно
- *    камеры. Раньше трос рисовался в PoseStack рендера дротика, а внутри
+ *    камеры. Раньше трос рисовался в PoseStack рендера болта, а внутри
  *    Sable-плота этот PoseStack уже повёрнут/смещён позой саб-левела —
  *    мировые вектора верёвки искажались: лента истончалась, а конец
  *    у руки уезжал от игрока.
@@ -93,25 +91,25 @@ public final class GrappleRopeRenderer {
         Vec3 cam = event.getCamera().getPosition();
         MultiBufferSource.BufferSource buffer = mc.renderBuffers().bufferSource();
 
-        // Все живые дротики (летящие и воткнутые) — верёвки всех игроков.
-        for (GrappleDartEntity dart : GrappleDartEntity.clientDarts()) {
-            if (dart.level() != level) {
+        // Все живые болты (летящие и воткнутые) — верёвки всех игроков.
+        for (GrappleBoltEntity bolt : GrappleBoltEntity.clientBolts()) {
+            if (bolt.level() != level) {
                 continue;
             }
-            if (!(dart.getOwner() instanceof Player player)
+            if (!(bolt.getOwner() instanceof Player player)
                     || !player.isAlive() || player.level() != level) {
                 continue;
             }
-            renderRope(dart, player, pt, cam, event.getPoseStack(), buffer, level);
+            renderRope(bolt, player, pt, cam, event.getPoseStack(), buffer, level);
         }
     }
 
-    private static void renderRope(GrappleDartEntity dart, Player player, float pt,
+    private static void renderRope(GrappleBoltEntity bolt, Player player, float pt,
                                    Vec3 cam, PoseStack poseStack,
                                    MultiBufferSource buffer, ClientLevel level) {
         // Единая геометрия с позой руки: кисть подвижной руки + мировая
-        // (Sable-проецированная) позиция дротика.
-        GrappleArmPose.Result armPose = GrappleArmPose.compute(player, dart, pt);
+        // (Sable-проецированная) позиция болта.
+        GrappleArmPose.Result armPose = GrappleArmPose.compute(player, bolt, pt);
         if (armPose == null) {
             return; // саб-левел Sable ещё не прогрузился — кадр без верёвки
         }
@@ -136,10 +134,10 @@ public final class GrappleRopeRenderer {
         Vec3 side2 = dir.cross(side1).normalize().scale(radius);
 
         // Затухающая стоячая волна (см. формулу «Колебания струны»):
-        // концы (рука и дротик) закреплены: sin = 0 на краях.
+        // концы (рука и болт) закреплены: sin = 0 на краях.
         Vec3 waveDir = side2.normalize();
         float waveScale = 0.0F;
-        float waveAge = dart.getRopeWaveAge(pt);
+        float waveAge = bolt.getRopeWaveAge(pt);
         if (waveAge >= 0.0F) {
             float amp = Math.min(WAVE_AMPLITUDE_MAX, WAVE_AMPLITUDE_REF / length);
             float omega = WAVE_OMEGA_REF / length;
@@ -155,7 +153,7 @@ public final class GrappleRopeRenderer {
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(ROPE_TEXTURE));
         poseStack.pushPose();
-        // Мировые координаты относительно камеры: начало — у дротика.
+        // Мировые координаты относительно камеры: начало — у болта.
         poseStack.translate(dartPos.x - cam.x, dartPos.y - cam.y, dartPos.z - cam.z);
         PoseStack.Pose pose = poseStack.last();
 
@@ -170,7 +168,7 @@ public final class GrappleRopeRenderer {
         ribbon(vc, pose, delta, c4, c1, length, waveDir, waveScale, light, U0, U1);
         // Узлы на закреплённых концах.
         float knotHalf = ROPE_RADIUS * 1.5F;
-        knot(vc, pose, Vec3.ZERO, dir, side1, side2, light, knotHalf, U0, U1); // у дротика
+        knot(vc, pose, Vec3.ZERO, dir, side1, side2, light, knotHalf, U0, U1); // у болта
         knot(vc, pose, delta, dir, side1, side2, light, knotHalf, U0, U1);     // у руки
         poseStack.popPose();
     }

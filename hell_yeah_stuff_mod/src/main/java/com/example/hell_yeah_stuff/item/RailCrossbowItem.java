@@ -12,7 +12,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ChargedProjectiles;
@@ -26,17 +25,17 @@ import java.util.function.Predicate;
  * Рельсовый арбалет — наследник ванильного {@link CrossbowItem}.
  *
  * <p>Весь цикл натяжения/зарядки/анимаций достаётся от родителя. Отличий три:
- * свой боеприпас (только болты мода), повышенная скорость снаряда без разброса
+ * свой боеприпас (только дротики мода), повышенная скорость снаряда без разброса
  * и зачарование «Аметистовый конденсатор».
  *
  * <p><b>Конденсатор.</b> Сценарий такой:
  * <ol>
- *   <li>игрок зажимает ПКМ и натягивает тетиву — точно так же, как с обычным болтом;</li>
- *   <li>при отпускании в ложе оказывается аметистовый болт, но ещё НЕ сформированный;</li>
+ *   <li>игрок зажимает ПКМ и натягивает тетиву — точно так же, как с обычным дротиком;</li>
+ *   <li>при отпускании в ложе оказывается аметистовый дротик, но ещё НЕ сформированный;</li>
  *   <li>идёт таймер 15/10/5 с по уровню чары;</li>
  *   <li>попытка выстрелить раньше срока ничего не делает — вообще никакой анимации,
  *       генерация просто продолжается;</li>
- *   <li>по истечении таймера болт готов и стреляет обычным кликом.</li>
+ *   <li>по истечении таймера дротик готов и стреляет обычным кликом.</li>
  * </ol>
  * Таймер хранится метками игрового времени на стеке, поэтому тикает и в руке,
  * и в инвентаре, и ничего не сбрасывается при смене предмета.
@@ -44,7 +43,7 @@ import java.util.function.Predicate;
 public class RailCrossbowItem extends CrossbowItem {
 
     /**
-     * Скорость болта — x1.25 от ванильной (3.15 * 1.25 = 3.94).
+     * Скорость дротика — x1.25 от ванильной (3.15 * 1.25 = 3.94).
      *
      * <p>Смещений нет, пока соблюдены два условия: ванильная точка
      * спавна снаряда и ванильный трекинг (4 / 20) в ModEntities.
@@ -54,19 +53,19 @@ public class RailCrossbowItem extends CrossbowItem {
      * до метров и видна как рывок/смещение вбок в начале полёта.
      */
     public static final float VELOCITY = 3.15F * 1.25F;
-    /** Разброс выстрела: 0 — болт летит строго в точку прицела. */
+    /** Разброс выстрела: 0 — дротик летит строго в точку прицела. */
     private static final float INACCURACY = 0.0F;
 
-    /** Игровое время начала генерации болта. */
+    /** Игровое время начала генерации дротика. */
     public static final String TAG_REGEN_START = "hys_rc_regen_start";
-    /** Игровое время, когда аметистовый болт будет готов к выстрелу. */
+    /** Игровое время, когда аметистовый дротик будет готов к выстрелу. */
     public static final String TAG_REGEN_END = "hys_rc_regen_end";
 
-    /** Арбалет принимает только болты мода. Стрелы и фейерверки отклоняются. */
+    /** Арбалет принимает только дротики мода. Стрелы и фейерверки отклоняются. */
     public static final Predicate<ItemStack> SUPPORTED_AMMO =
-            stack -> stack.is(ModItems.IRON_BOLT.get())
-                    || stack.is(ModItems.AMETHYST_BOLT.get())
-                    || stack.is(ModItems.SYRINGE_BOLT.get());
+            stack -> stack.is(ModItems.IRON_DART.get())
+                    || stack.is(ModItems.AMETHYST_DART.get())
+                    || stack.is(ModItems.SYRINGE_DART.get());
 
     public RailCrossbowItem(Properties properties) {
         super(properties);
@@ -85,36 +84,36 @@ public class RailCrossbowItem extends CrossbowItem {
     /**
      * Боеприпас по умолчанию для креатива. Без этого переопределения
      * ванильный {@code ProjectileWeaponItem} подсовывает обычную стрелу,
-     * и арбалет в креативе стрелял бы не болтом мода.
+     * и арбалет в креативе стрелял бы не дротиком мода.
      */
     @Override
     public ItemStack getDefaultCreativeAmmo(@Nullable Player player, ItemStack projectileWeaponItem) {
-        return new ItemStack(ModItems.IRON_BOLT.get());
+        return new ItemStack(ModItems.IRON_DART.get());
     }
 
-    /** Заряжен ли арбалет (в компоненте лежит болт). */
+    /** Заряжен ли арбалет (в компоненте лежит дротик). */
     public static boolean isCharged(ItemStack stack) {
         ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
         return charged != null && !charged.isEmpty();
     }
 
-    /** Заряжен ли арбалет именно аметистовым болтом (для модели). */
+    /** Заряжен ли арбалет именно аметистовым дротиком (для модели). */
     public static boolean isAmethystLoaded(ItemStack stack) {
         ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
-        return charged != null && charged.contains(ModItems.AMETHYST_BOLT.get());
+        return charged != null && charged.contains(ModItems.AMETHYST_DART.get());
     }
 
-    /** Заряжен ли арбалет шприц-болтом (для модели и слоя жидкости). */
+    /** Заряжен ли арбалет шприц-дротиком (для модели и слоя жидкости). */
     public static boolean isSyringeLoaded(ItemStack stack) {
         ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
-        return charged != null && charged.contains(ModItems.SYRINGE_BOLT.get());
+        return charged != null && charged.contains(ModItems.SYRINGE_DART.get());
     }
 
     /**
-     * Заряжен ли арбалет шприц-болтом С эффектом.
+     * Заряжен ли арбалет шприц-дротиком С эффектом.
      *
-     * <p>Разделение нужно модели: пустой болт (без содержимого) рисуется
-     * отдельной текстурой {@code rail_crossbow_syringe_bolt_empty}, а с
+     * <p>Разделение нужно модели: пустой дротик (без содержимого) рисуется
+     * отдельной текстурой {@code rail_crossbow_syringe_dart_empty}, а с
      * эффектом — корпусом плюс тонируемым слоем жидкости.
      */
     public static boolean isSyringeLoadedWithContent(ItemStack stack) {
@@ -123,21 +122,21 @@ public class RailCrossbowItem extends CrossbowItem {
             return false;
         }
         for (ItemStack ammo : charged.getItems()) {
-            if (ammo.is(ModItems.SYRINGE_BOLT.get()) && SyringeEffects.isCharged(ammo)) {
+            if (ammo.is(ModItems.SYRINGE_DART.get()) && SyringeEffects.isCharged(ammo)) {
                 return true;
             }
         }
         return false;
     }
 
-    /** Цвет жидкости в заряженном шприц-болте (-1 — не тонируется). */
+    /** Цвет жидкости в заряженном шприц-дротике (-1 — не тонируется). */
     public static int syringeColor(ItemStack stack) {
         ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
         if (charged == null) {
             return SyringeEffects.NO_COLOR;
         }
         for (ItemStack ammo : charged.getItems()) {
-            if (ammo.is(ModItems.SYRINGE_BOLT.get())) {
+            if (ammo.is(ModItems.SYRINGE_DART.get())) {
                 return SyringeEffects.color(ammo);
             }
         }
@@ -150,14 +149,14 @@ public class RailCrossbowItem extends CrossbowItem {
 
     /**
      * Как у ванильного арбалета, с двумя дополнениями: своя скорость снаряда
-     * и блокировка выстрела, пока аметистовый болт не сформирован.
+     * и блокировка выстрела, пока аметистовый дротик не сформирован.
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         if (isCharged(stack)) {
-            // Болт ещё генерируется: fail — нет ни выстрела, ни замаха,
+            // Дротик ещё генерируется: fail — нет ни выстрела, ни замаха,
             // ни анимации use item. Таймер продолжает идти.
             if (isRegenerating(stack, level.getGameTime())) {
                 return InteractionResultHolder.fail(stack);
@@ -170,7 +169,7 @@ public class RailCrossbowItem extends CrossbowItem {
             return super.use(level, player, hand);
         }
 
-        // Болтов нет — конденсатор позволяет натянуть тетиву впустую.
+        // Дротиков нет — конденсатор позволяет натянуть тетиву впустую.
         if (ModEnchantments.level(stack, ModEnchantments.AMETHYST_CONDENSER) > 0) {
             player.startUsingItem(hand);
             return InteractionResultHolder.consume(stack);
@@ -181,8 +180,8 @@ public class RailCrossbowItem extends CrossbowItem {
 
     /**
      * Отпускание ПКМ. Сначала работает ванильная зарядка из инвентаря;
-     * если болтов нет, а тетива натянута полностью — конденсатор ставит в ложе
-     * «сырой» аметистовый болт и запускает таймер.
+     * если дротиков нет, а тетива натянута полностью — конденсатор ставит в ложе
+     * «сырой» аметистовый дротик и запускает таймер.
      */
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingUseTicks) {
@@ -199,14 +198,14 @@ public class RailCrossbowItem extends CrossbowItem {
             return;
         }
         stack.set(DataComponents.CHARGED_PROJECTILES,
-                ChargedProjectiles.of(new ItemStack(ModItems.AMETHYST_BOLT.get())));
+                ChargedProjectiles.of(new ItemStack(ModItems.AMETHYST_DART.get())));
         startRegen(stack, level, condenser);
         level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
                 SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 1.2F);
     }
 
     // ------------------------------------------------------------------
-    // «Аметистовый конденсатор»: таймер формирования болта
+    // «Аметистовый конденсатор»: таймер формирования дротика
     // ------------------------------------------------------------------
 
     /** Длительность генерации в тиках: I — 15 с, II — 10 с, III — 5 с. */
@@ -231,7 +230,7 @@ public class RailCrossbowItem extends CrossbowItem {
         return tag(stack).contains(TAG_REGEN_END);
     }
 
-    /** Болт ещё формируется — выстрел запрещён. */
+    /** Дротик ещё формируется — выстрел запрещён. */
     public static boolean isRegenerating(ItemStack stack, long gameTime) {
         CompoundTag tag = tag(stack);
         return tag.contains(TAG_REGEN_END) && gameTime < tag.getLong(TAG_REGEN_END);
@@ -272,7 +271,7 @@ public class RailCrossbowItem extends CrossbowItem {
         if (!tag.contains(TAG_REGEN_END)) {
             return;
         }
-        // Болта в ложе больше нет (например, его сняли через команду) — чистим метку.
+        // Дротика в ложе больше нет (например, его сняли через команду) — чистим метку.
         if (!isCharged(stack)) {
             clearRegen(stack);
             return;

@@ -4,7 +4,6 @@ import com.example.hell_yeah_stuff.config.CommonConfig;
 import com.example.hell_yeah_stuff.registry.ModBlockEntities;
 import com.example.hell_yeah_stuff.registry.ModCriteria;
 import com.example.hell_yeah_stuff.registry.ModDataComponents;
-import com.example.hell_yeah_stuff.registry.ModBlocks;
 import com.example.hell_yeah_stuff.registry.ModEnchantmentEffects;
 import com.example.hell_yeah_stuff.registry.ModEntities;
 import com.example.hell_yeah_stuff.registry.ModFeatures;
@@ -24,7 +23,6 @@ public class HellYeahStuffMod {
 
     public HellYeahStuffMod(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC);
-        ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);

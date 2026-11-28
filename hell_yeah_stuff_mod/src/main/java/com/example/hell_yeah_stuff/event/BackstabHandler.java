@@ -22,8 +22,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  *
  * <p>Удар считается ударом в спину, когда горизонтальные взгляды атакующего
  * и цели смотрят в одну сторону: {@code dot(look_a, look_t) > 0.5}. Множитель:
- * ×2 (×2.5 в приседании) плюс 0.5 за каждый уровень. После удара накладывается
- * «Кровотечение» — 1 урон/сек, длительность 3/5/7 секунд по уровню.
+ * ×1 (×1.5 в приседании) плюс 0.5 за каждый уровень. После удара накладывается
+ * «Кровотечение» — 1 урон/сек, длительность 3/5 секунд по уровню.
  */
 @EventBusSubscriber(modid = HellYeahStuffMod.MODID)
 public final class BackstabHandler {
@@ -31,9 +31,9 @@ public final class BackstabHandler {
     /** Порог «удар в спину»: скалярное произведение горизонтальных взглядов. */
     private static final double BEHIND_DOT = 0.5D;
     /** Множитель бэкстеба. */
-    private static final float BACKSTAB_MULT = 2.0F;
+    private static final float BACKSTAB_MULT = 1.0F;
     /** Множитель бэкстеба в приседании. */
-    private static final float SNEAK_MULT = 2.5F;
+    private static final float SNEAK_MULT = 1.5F;
     /** Прибавка множителя за уровень «Подлого удара». */
     private static final float LEVEL_BONUS_PER_LEVEL = 0.5F;
 
@@ -68,8 +68,8 @@ public final class BackstabHandler {
         attacker.level().playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        // Кровопотеря: 3/5/7 секунд по уровню зачарования.
-        int duration = sneaky == 1 ? 60 : sneaky == 2 ? 100 : 140;
+        // Кровопотеря: 3/5 секунд по уровню зачарования.
+        int duration = sneaky == 1 ? 60 : 100;
         target.addEffect(new MobEffectInstance(ModMobEffects.BLEEDING, duration, 0));
     }
 

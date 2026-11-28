@@ -1,7 +1,7 @@
 package com.example.hell_yeah_stuff.event;
 
 import com.example.hell_yeah_stuff.HellYeahStuffMod;
-import com.example.hell_yeah_stuff.entity.ExplosiveDartEntity;
+import com.example.hell_yeah_stuff.entity.ExplosiveBoltEntity;
 import com.example.hell_yeah_stuff.registry.ModMobEffects;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,12 +10,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 
 /**
- * Детонация «Взрывоопасности»: когда эффект от взрывного дротика истекает
+ * Детонация «Взрывоопасности»: когда эффект от взрывного болта истекает
  * (через 3 секунды после попадания по мобу), в точке цели происходит тот же
- * взрыв, что и при попадании дротика в блок ({@link ExplosiveDartEntity#detonate}).
+ * взрыв, что и при попадании болта в блок ({@link ExplosiveBoltEntity#detonate}).
  * Если моб умер раньше — эффект снимается, а не истекает, и взрыва не будет.
  *
- * <p>Взрыв намеренно вызывается без источника ({@link ExplosiveDartEntity#detonateOnVictim}):
+ * <p>Взрыв намеренно вызывается без источника ({@link ExplosiveBoltEntity#detonateOnVictim}):
  * носитель эффекта тоже должен получить урон, а {@code Level#getEntities(source, ...)}
  * исключает source из списка целей.
  */
@@ -32,7 +32,7 @@ public final class ExplosivenessHandler {
         if (instance == null || instance.getEffect().value() != ModMobEffects.EXPLOSIVENESS.get()) {
             return;
         }
-        ExplosiveDartEntity.detonateOnVictim(entity.level(), entity);
+        ExplosiveBoltEntity.detonateOnVictim(entity.level(), entity);
     }
 
     private ExplosivenessHandler() {}

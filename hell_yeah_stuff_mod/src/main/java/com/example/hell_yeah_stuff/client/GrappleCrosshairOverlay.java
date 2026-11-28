@@ -1,7 +1,7 @@
 package com.example.hell_yeah_stuff.client;
 
 import com.example.hell_yeah_stuff.HellYeahStuffMod;
-import com.example.hell_yeah_stuff.entity.GrappleDartEntity;
+import com.example.hell_yeah_stuff.entity.GrappleBoltEntity;
 import com.example.hell_yeah_stuff.registry.ModItems;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
@@ -21,8 +21,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
  * Прицел крюка-кошки в стиле Apex Legends: пока в руке мульти-арбалет,
- * заряженный крюковым дротиком, и точка под перекрестием находится в
- * пределах дальности троса ({@link GrappleDartEntity#MAX_ROPE_LENGTH}),
+ * заряженный крюковым болтом, и точка под перекрестием находится в
+ * пределах дальности троса ({@link GrappleBoltEntity#MAX_ROPE_LENGTH}),
  * вместо ванильного прицела рисуется специальный —
  * {@code textures/gui/grapple_crosshair.png} (15x15, как ванильный).
  *
@@ -58,7 +58,7 @@ public final class GrappleCrosshairOverlay {
         }
 
         // Луч из камеры на длину троса: попали в блок — зацеп дотянется.
-        HitResult hit = player.pick(GrappleDartEntity.maxRopeLength(player), 1.0F, false);
+        HitResult hit = player.pick(GrappleBoltEntity.maxRopeLength(player), 1.0F, false);
         if (hit.getType() != HitResult.Type.BLOCK) {
             return; // вне дальности — оставляем ванильный прицел
         }
@@ -74,7 +74,7 @@ public final class GrappleCrosshairOverlay {
         RenderSystem.disableBlend();
     }
 
-    /** Мульти-арбалет с заряженным крюковым дротиком в любой из рук. */
+    /** Мульти-арбалет с заряженным крюковым болтом в любой из рук. */
     private static boolean holdsGrappleLoadedCrossbow(LocalPlayer player) {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
@@ -82,7 +82,7 @@ public final class GrappleCrosshairOverlay {
                 continue;
             }
             ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
-            if (charged != null && charged.contains(ModItems.GRAPPLE_DART.get())) {
+            if (charged != null && charged.contains(ModItems.GRAPPLE_BOLT.get())) {
                 return true;
             }
         }

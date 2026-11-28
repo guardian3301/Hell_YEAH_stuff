@@ -1,25 +1,23 @@
 package com.example.hell_yeah_stuff.item;
 
-import com.example.hell_yeah_stuff.entity.AmethystShardEntity;
+import com.example.hell_yeah_stuff.entity.AmethystDartEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
 /**
- * Аметистовый дротик — дробовой боезапас мульти-арбалета.
- * При выстреле дробится на веер осколков (см. MultiCrossbowItem#shoot);
- * с зачарованием «Аметистовые гранаты» летит контактной гранатой.
- * Одиночный снаряд здесь — запасной путь для раздатчика и т. п.
+ * Аметистовый дротик — боеприпас рельсового арбалета.
+ *
+ * <p>Скрафтить его нельзя: в ложе арбалета дротик кладёт зачарование
+ * «Аметистовый конденсатор», а готовым он продаётся у лучника-мастера
+ * (см. {@code ModTrades}). В креативные вкладки дротик не добавлен —
+ * это добываемый в игре расходник, а не предмет для выдачи.
  */
 public class AmethystDartItem extends ArrowItem {
 
@@ -29,18 +27,13 @@ public class AmethystDartItem extends ArrowItem {
 
     @Override
     public AbstractArrow createArrow(Level level, ItemStack ammo, LivingEntity shooter, @Nullable ItemStack weapon) {
-        return new AmethystShardEntity(level, shooter, weapon);
+        return new AmethystDartEntity(level, shooter, ammo.copyWithCount(1), weapon);
     }
 
     @Override
     public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction direction) {
-        return new AmethystShardEntity(level, pos.x(), pos.y(), pos.z());
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.hell_yeah_stuff.amethyst_dart")
-                .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
-        super.appendHoverText(stack, context, tooltip, flag);
+        AmethystDartEntity bolt = new AmethystDartEntity(level, pos.x(), pos.y(), pos.z(), stack.copyWithCount(1));
+        bolt.pickup = AbstractArrow.Pickup.DISALLOWED;
+        return bolt;
     }
 }

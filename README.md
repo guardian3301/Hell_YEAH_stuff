@@ -3,33 +3,47 @@
 ## ENG
 
 A small NeoForge mod that adds movement tools and questionable alchemy to
-Minecraft 1.21.1 — grappling hooks, crossbows on bolts, and syringes full of
-things you probably shouldn't inject.
+Minecraft 1.21.1 — grappling hooks, crossbows for bolts and darts, and syringes
+full of things you probably shouldn't inject.
 
 ## What's inside
 
-- **Grapple darts** — Dying Light 2 style hook: the bolt sticks, the rope holds,
+- **Grapple bolts** — Dying Light 2 style hook: the bolt sticks, the rope holds,
   releasing slings you forward.
-- **Multi crossbow** — fires darts: regular, explosive and grapple.
-- **Rail crossbow** — bolt-firing crossbow with the *Amethyst Condenser*
-  enchantment, which grows amethyst ammo over time.
+- **Multi crossbow** — fires bolts (regular, explosive, grapple) and amethyst
+  shards.
+- **Rail crossbow** — dart-firing crossbow with the *Amethyst Condenser*
+  enchantment, which grows amethyst ammo over time. An amethyst dart hits for
+  half the damage of an iron one, but coats the target in *Amethyst Dust*:
+  every block it walks on solid ground has a 25% chance to cost 0.5 hearts
+  while the effect lasts (5/7/9 s by level). Jumps, falls and swimming don't
+  count, and leather boots block the damage entirely. The dust trail itself is
+  drawn with three animated particle variants (glint, shimmer, spark).
 - **Battle syringe** — a sword that draws effects from your own blood and
   injects them into whatever you hit. Shift+right-click empties it into yourself.
-- **Spectral capacitor** — a grenade that only charges while you move.
+- **Stealth cloak** — back-slot cape (Curios): hold Shift to vanish from other
+  players and drop mob aggro. Mobs right next to you still notice, and the
+  vanish only shows for players who also run the mod.
 - **Tactical holster** — belt accessory (Curios) that stows one weapon behind
-  a keybind.
-- Plus the *Dash* and *Amethyst Grenades* enchantments, the *Sharp Amethyst
-  Dust* block, the *Hunter's Camp* structure, and the **suspicious syringe**:
-  dungeon loot whose contents stay masked as `????? (??:??)` until you use it.
+  a keybind. Crafted from leather, iron and string.
+- **Block magazine** — belt accessory (Curios) that reloads the multi crossbow
+  by itself. Crafted from iron, sticks, redstone and a tripwire hook.
+- Plus the *Dash*, *Amethyst Grenades*, *Phantom Strike*, *Sneaky Strike* and
+  *Soul Bound* enchantments and the **suspicious syringe**: dungeon loot whose
+  contents stay masked as `????? (??:??)` until you use it.
+
+The **crossbow block** is the base ingredient of both crossbows: all iron
+(4 ingots + a tripwire hook), 2 per craft. The **stealth cloak** has no recipe
+and is not sold by any villager — it only drops from the hunters' stash chest.
 
 ## Requirements
 
 - Minecraft **1.21.1**
-- NeoForge **21.1.x**
+- NeoForge **21.1.x** — any build from **21.1.185** up (verified against 21.1.233 and 21.1.265)
 - Java **21**
 
 [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) is optional — only
-the belt accessories need it.
+the belt and back accessories need it.
 
 ## RU
 
@@ -38,26 +52,42 @@ the belt accessories need it.
 
 ## Что внутри
 
-- **Цепкие дротики** — крюк цепляется, трос держит, при отцепке — рывок вперёд.
-- **Мульти-арбалет** — стреляет дротиками: обычный, взрывной, крюк-кошка.
-- **Рельсовый арбалет** — под болты, с чарой «Аметистовый конденсатор»,
-  которая сама выращивает аметистовые боеприпасы.
+- **Цепкие болты** — крюк цепляется, трос держит, при отцепке — рывок вперёд.
+- **Мульти-арбалет** — стреляет болтами (обычный, взрывной, цепкий) и
+  аметистовыми осколками.
+- **Рельсовый арбалет** — под дротики, с чарой «Аметистовый конденсатор»,
+  которая сама выращивает аметистовые боеприпасы. Аметистовый дротик бьёт
+  вдвое слабее железного, но покрывает цель «Аметистовой пылью»:
+  каждый блок, пройденный по твёрдой земле, пока эффект держится, с шансом
+  25 % снимает 0.5 сердца (5/7/9 секунды по уровню чары). Прыжки, падения
+  и плавание не в счёт, а кожаные ботинки отменяют урон полностью. Сам след
+  пыли рисуется тремя анимированными вариантами частиц (блик, мерцание, искра).
 - **Боевой шприц** — меч, который забирает эффекты из вашей крови и вкалывает
   их цели. SHIFT+ПКМ — вколоть содержимое себе.
-- **Спектральный конденсатор** — граната, заряжающаяся только на ходу.
+- **Скрытная накидка** — плащ в слот спины (Curios): зажатый Shift скрывает
+  вас от других игроков и сбрасывает цель мобов. Моб вплотную всё равно
+  замечает, а исчезновение увидят только игроки с этим модом.
 - **Тактическая кобура** — аксессуар на пояс (Curios), прячет одно оружие по бинду.
-- Плюс чары «Рывок» и «Аметистовые гранаты», блок «Острая аметистовая пыль»,
-  структура «Лагерь охотника» и **подозрительный шприц**: в луте он показывает
-  `????? (??:??)` вместо состава, пока вы его не используете.
+  Крафтится из кожи, железа и нити.
+- **Блочный магазин** — аксессуар на пояс (Curios), сам дозаряжает мульти-арбалет.
+  Крафтится из железа, палок, редстоуна и крюка.
+- Плюс чары «Рывок», «Аметистовые гранаты», «Фантомная рука», «Подлый удар»
+  и «Связь души», а ещё **подозрительный шприц**:
+  в луте он показывает `????? (??:??)` вместо состава, пока вы его не
+  используете.
+
+**Колодка арбалета** — основа обоих арбалетов, целиком из железа
+(4 слитка + крюк), 2 штуки за крафт. У **скрытной накидки** крафта нет,
+и торговцы её не продают: она выпадает только из сундука охотничьего схрона.
 
 ## Требования
 
 - Minecraft **1.21.1**
-- NeoForge **21.1.x**
+- NeoForge **21.1.x** — любая сборка начиная с **21.1.185** (проверено на 21.1.233 и 21.1.265)
 - Java **21**
 
 [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) — опционально,
-нужен только для аксессуаров на пояс.
+нужен только для аксессуаров на пояс и спину.
 
 ## Building / Сборка
 
@@ -67,6 +97,46 @@ cd hell_yeah_stuff_mod
 ```
 
 The jar lands in `build/libs/`. / Готовый jar — в `build/libs/`.
+
+### NeoForge version / Версия NeoForge
+
+The mod targets the whole NeoForge **21.1.x** line (Minecraft 1.21.1) and is
+built against **21.1.265** by default. The version is read from the
+`neoforge.version` file **in the repository root** — edit that single line to
+rebuild against another 21.1.x build (e.g. `21.1.185`):
+
+```bash
+# 1. edit neoforge.version in the repo root
+#    (one line, e.g. 21.1.185)
+
+# 2. rebuild
+cd hell_yeah_stuff_mod
+./gradlew build
+```
+
+To override it for a single run without touching the file:
+
+```bash
+cd hell_yeah_stuff_mod
+./gradlew build -Pneoforge_version=21.1.185
+```
+
+To see which version will be used:
+
+```bash
+cd hell_yeah_stuff_mod
+./gradlew printNeoForgeVersion
+```
+
+Resolution order: `-Pneoforge_version` → `neoforge.version` (repo root, then
+parent dirs) → `neoforge_version` in `gradle.properties` → built-in default.
+
+Мод собирается под всю ветку NeoForge **21.1.x** (Minecraft 1.21.1); по
+умолчанию — под **21.1.265**. Версия берётся из файла `neoforge.version` в
+**корне репозитория**: поменяйте там одну строку (например, на `21.1.185`) и
+пересоберите. Разово переопределить версию без правки файла:
+`./gradlew build -Pneoforge_version=21.1.185`. Текущую версию показывает
+`./gradlew printNeoForgeVersion`.
 
 ## License
 

@@ -1,7 +1,7 @@
 package com.example.hell_yeah_stuff.client;
 
 import com.example.hell_yeah_stuff.compat.SableCompat;
-import com.example.hell_yeah_stuff.entity.GrappleDartEntity;
+import com.example.hell_yeah_stuff.entity.GrappleBoltEntity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
  * точки старта верёвки (GrappleRopeRenderer). Благодаря этому верёвка
  * исходит РОВНО из подвижной (анимированной) руки — кисть считается из
  * итоговых, уже зажатых углов руки, а не из «идеального» направления
- * на дротик.
+ * на болт.
  */
 public final class GrappleArmPose {
 
@@ -26,13 +26,13 @@ public final class GrappleArmPose {
     public static final float MAX_REL_YAW = 1.9F;
     /** Страховка: к «сырым» плотовым координатам Sable руку не тянем. */
     private static final double MAX_TARGET_DISTANCE = 512.0D;
-    /** В упор руку не выворачиваем (дротик в первый тик у глаз). */
+    /** В упор руку не выворачиваем (болт в первый тик у глаз). */
     private static final double MIN_TARGET_DISTANCE = 0.25D;
 
     /**
      * arm — рука с тросом; shoulder/hand — мировые координаты плеча и
      * кисти; xRot/yRot — итоговые (зажатые) углы руки для модели;
-     * target — мировая позиция дротика (Sable-проекция).
+     * target — мировая позиция болта (Sable-проекция).
      */
     public record Result(HumanoidArm arm, Vec3 shoulder, Vec3 hand,
                          float xRot, float yRot, Vec3 target) {
@@ -42,12 +42,12 @@ public final class GrappleArmPose {
     }
 
     @Nullable
-    public static Result compute(Player player, GrappleDartEntity dart, float pt) {
-        // Позиция дротика в МИРОВЫХ координатах: для якоря в Sable-плоте —
+    public static Result compute(Player player, GrappleBoltEntity bolt, float pt) {
+        // Позиция болта в МИРОВЫХ координатах: для якоря в Sable-плоте —
         // проекция позой саб-левела (null = структура ещё не прогрузилась),
         // для обычного якоря projectToWorld — тождество.
         Vec3 target = SableCompat.projectToWorldOrNull(
-                dart.level(), dart.blockPosition(), dart.getPosition(pt));
+                bolt.level(), bolt.blockPosition(), bolt.getPosition(pt));
         if (target == null) {
             return null;
         }
@@ -55,7 +55,7 @@ public final class GrappleArmPose {
 
         // Плечо руки с тросом: пивот руки на ±5 пикселей от оси корпуса,
         // высота ~78% хитбокса; right = (cos, 0, sin).
-        HumanoidArm arm = dart.ropeArm();
+        HumanoidArm arm = bolt.ropeArm();
         // ПРАВАЯ сторона игрока в мировых координатах = (-cos, 0, -sin) от yaw
         // корпуса (как в ванильном рендере лески удочки): при yaw=0 игрок
         // смотрит на +Z, его правая рука — на -X. Знак был перевёрнут —
@@ -76,7 +76,7 @@ public final class GrappleArmPose {
             return null;
         }
 
-        // Углы линии «плечо → дротик» в конвенции Minecraft:
+        // Углы линии «плечо → болт» в конвенции Minecraft:
         // yaw = atan2(z, x) - 90°, pitch отрицательный вверх.
         double horiz = Math.sqrt(d.x * d.x + d.z * d.z);
         float pitch = (float) -Math.atan2(d.y, horiz);

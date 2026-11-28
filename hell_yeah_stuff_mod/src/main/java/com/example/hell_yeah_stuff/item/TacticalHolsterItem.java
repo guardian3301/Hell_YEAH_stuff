@@ -6,14 +6,8 @@ import com.example.hell_yeah_stuff.registry.ModDataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.MaceItem;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.TridentItem;
 
 /**
  * Тактическая кобура — Curios-аксессуар слота «belt».
@@ -30,8 +24,8 @@ public class TacticalHolsterItem extends BeltSlotCurioItem {
     public static final TagKey<Item> HOLSTERABLE_TAG = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "holsterable"));
 
-    public TacticalHolsterItem(Properties properties, String tooltipKey) {
-        super(properties, tooltipKey);
+    public TacticalHolsterItem(Properties properties) {
+        super(properties);
     }
 
     /**

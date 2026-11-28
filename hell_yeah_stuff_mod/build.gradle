@@ -6,6 +6,90 @@ plugins {
 group = 'com.example.hell_yeah_stuff'
 version = '1.0.0'
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Версия NeoForge (Minecraft 1.21.1)
+// ─────────────────────────────────────────────────────────────────────────────
+// Мод портирован на ветку NeoForge 21.1.x и собирается как под 21.1.265,
+// так и под 21.1.185. Версия задаётся в КОРНЕ ПРОЕКТА — в файле
+// `neoforge.version` (одна строка, например `21.1.185`).
+//
+// Приоритет источников версии:
+//   1. -Pneoforge_version=21.1.185  — аргумент командной строки (CI, быстрый тест);
+//   2. файл `neoforge.version` в корне проекта (или в родительских каталогах);
+//   3. свойство `neoforge_version` из gradle.properties;
+//   4. DEFAULT_NEOFORGE_VERSION ниже.
+final String DEFAULT_NEOFORGE_VERSION = '21.1.265'
+
+// Возвращает версию NeoForge из файла `neoforge.version` в каталоге dir
+// либо null, если файла нет.
+//
+// Формат файла: одна строка с версией. Допускаются также:
+//   neoforge_version=21.1.185   (форма key=value)
+//   neoforge_version = 21.1.185 (пробелы вокруг '=')
+// Комментарии (# и //), пустые строки и BOM игнорируются.
+def readNeoForgeVersionFile = { File dir ->
+    if (dir == null || !dir.isDirectory()) {
+        return null
+    }
+    File versionFile = new File(dir, 'neoforge.version')
+    if (!versionFile.isFile()) {
+        return null
+    }
+    String text = versionFile.getText('UTF-8')
+    // Снимаем BOM, если файл сохранён в UTF-8 с сигнатурой.
+    if (text.startsWith('\uFEFF')) {
+        text = text.substring(1)
+    }
+    return text.readLines().findResult { String rawLine ->
+        String line = rawLine.trim()
+        if (line.isEmpty() || line.startsWith('#') || line.startsWith('//')) {
+            return null
+        }
+        // Поддержка формы key=value.
+        int eq = line.indexOf('=')
+        if (eq > 0) {
+            line = line.substring(eq + 1).trim()
+        }
+        line.isEmpty() ? null : line
+    }
+}
+
+// Корень проекта, затем родительские каталоги — чтобы один и тот же файл
+// подхватывался и из корня gradle-проекта, и из корня репозитория.
+def versionFromProjectRoot = [projectDir, projectDir.parentFile, projectDir.parentFile?.parentFile]
+        .collect { readNeoForgeVersionFile(it) }
+        .find { it != null }
+
+def cliNeoForgeVersion = project.gradle.startParameter.projectProperties['neoforge_version']
+def propNeoForgeVersion = project.findProperty('neoforge_version')
+
+def neoforgeVersion
+def neoforgeVersionSource
+if (cliNeoForgeVersion) {
+    neoforgeVersion = cliNeoForgeVersion
+    neoforgeVersionSource = '-Pneoforge_version'
+} else if (versionFromProjectRoot) {
+    neoforgeVersion = versionFromProjectRoot
+    neoforgeVersionSource = 'neoforge.version'
+} else if (propNeoForgeVersion) {
+    neoforgeVersion = propNeoForgeVersion
+    neoforgeVersionSource = 'gradle.properties'
+} else {
+    neoforgeVersion = DEFAULT_NEOFORGE_VERSION
+    neoforgeVersionSource = 'default'
+}
+
+logger.lifecycle("NeoForge version: ${neoforgeVersion} (source: ${neoforgeVersionSource})")
+
+tasks.register('printNeoForgeVersion') {
+    group = 'help'
+    description = 'Печатает версию NeoForge, с которой будет собран мод.'
+    doLast {
+        println "NeoForge version: ${neoforgeVersion}"
+        println "Source: ${neoforgeVersionSource}"
+    }
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
@@ -13,7 +97,7 @@ java {
 }
 
 neoForge {
-    version = '21.1.265'
+    version = neoforgeVersion
 
     runs {
         client {

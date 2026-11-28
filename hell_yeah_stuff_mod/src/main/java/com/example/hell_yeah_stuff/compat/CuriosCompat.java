@@ -5,6 +5,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -25,6 +27,12 @@ public final class CuriosCompat {
     /** Слот спины: см. data/hell_yeah_stuff/curios/slots/back.json. */
     public static final String BACK_SLOT = "back";
 
+    /**
+     * Занятая ячейка Curios: имя слота, индекс внутри слота и сам стек.
+     * {@code slot} — ключ из {@code getCurios()}, например {@code "belt"}.
+     */
+    public record CurioSlot(String slot, int index, ItemStack stack) {}
+
     private static boolean checked;
     private static Method getCuriosInventory;
     private static Method findFirstCurio;
@@ -32,6 +40,7 @@ public final class CuriosCompat {
     private static Method stacksGetStacks;
     private static Method stacksGetSlots;
     private static Method stacksGetStackInSlot;
+    private static Method stacksSetStackInSlot;
     private static Method setEquippedCurio;
 
     private CuriosCompat() {}
@@ -61,6 +70,70 @@ public final class CuriosCompat {
     /** Возвращает ItemStack первого найденного Curios-предмета (или EMPTY). */
     public static ItemStack findCurio(LivingEntity entity, Item item) {
         return findCurioInSlot(entity, null, item);
+    }
+
+    /**
+     * Перечисляет все занятые ячейки Curios вместе с их адресом (слот + индекс).
+     * Нужно «связи души»: при смерти надо знать не только что надето, но и куда
+     * это вернуть. Пустой список, если Curios нет.
+     */
+    @SuppressWarnings("unchecked")
+    public static List<CurioSlot> listCurios(LivingEntity entity) {
+        if (entity == null || !resolve() || getCurios == null) return List.of();
+        Object inventory = inventory(entity);
+        if (inventory == null) return List.of();
+
+        List<CurioSlot> found = new ArrayList<>();
+        try {
+            Map<String, Object> curios = (Map<String, Object>) getCurios.invoke(inventory);
+            if (curios == null) return List.of();
+            for (Map.Entry<String, Object> entry : curios.entrySet()) {
+                Object stacksHandler = entry.getValue();
+                if (stacksHandler == null || stacksGetStacks == null) continue;
+                Object stacks = stacksGetStacks.invoke(stacksHandler);
+                if (stacks == null) continue;
+                int slots = (Integer) stacksGetSlots.invoke(stacks);
+                for (int i = 0; i < slots; i++) {
+                    ItemStack stack = (ItemStack) stacksGetStackInSlot.invoke(stacks, i);
+                    if (stack != null && !stack.isEmpty()) {
+                        found.add(new CurioSlot(entry.getKey(), i, stack));
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // Другая версия Curios — считаем, что аксессуаров нет.
+        }
+        return found;
+    }
+
+    /**
+     * Кладёт стек в конкретную ячейку Curios (слот + индекс). Пустой стек
+     * очищает ячейку — это нужно «связи души», которая снимает аксессуары
+     * ещё до того, как ваниль начнёт их дропать.
+     * false — Curios нет, слот не найден или API другой версии.
+     */
+    public static boolean setCurio(LivingEntity entity, String slot, int index, ItemStack stack) {
+        if (entity == null || stack == null || slot == null || index < 0 || !resolve()) {
+            return false;
+        }
+        if (getCurios == null || stacksGetStacks == null || stacksSetStackInSlot == null) return false;
+        Object inventory = inventory(entity);
+        if (inventory == null) return false;
+
+        try {
+            Map<String, Object> curios = (Map<String, Object>) getCurios.invoke(inventory);
+            if (curios == null) return false;
+            Object stacksHandler = curios.get(slot);
+            if (stacksHandler == null) return false;
+            Object stacks = stacksGetStacks.invoke(stacksHandler);
+            if (stacks == null) return false;
+            if (index >= (Integer) stacksGetSlots.invoke(stacks)) return false;
+
+            stacksSetStackInSlot.invoke(stacks, index, stack);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /**
@@ -155,6 +228,13 @@ public final class CuriosCompat {
                 stacksGetSlots = dynamic.getMethod("getSlots");
                 stacksGetStackInSlot = dynamic.getMethod("getStackInSlot", int.class);
                 try {
+                    // IDynamicStackHandler#setStackInSlot(int, ItemStack) — нужен,
+                    // чтобы снять аксессуар и чтобы вернуть его на место.
+                    stacksSetStackInSlot = dynamic.getMethod("setStackInSlot", int.class, ItemStack.class);
+                } catch (Throwable ignored) {
+                    stacksSetStackInSlot = null;
+                }
+                try {
                     setEquippedCurio = handler.getMethod("setEquippedCurio", String.class, int.class, ItemStack.class);
                 } catch (Throwable ignored) {
                     setEquippedCurio = null;
@@ -166,6 +246,7 @@ public final class CuriosCompat {
                 stacksGetStacks = null;
                 stacksGetSlots = null;
                 stacksGetStackInSlot = null;
+                stacksSetStackInSlot = null;
                 setEquippedCurio = null;
             }
         }

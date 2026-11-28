@@ -97,16 +97,6 @@ public class BattleSyringeItem extends SwordItem {
     }
 
     /**
-     * «Неизвестная жидкость» отсвечивает зачарованием — так состав из лута
-     * (см. {@link com.example.hell_yeah_stuff.loot.UnknownSyringeContentsFunction})
-     * видно на полу и в инвентаре до укола.
-     */
-    @Override
-    public boolean isFoil(ItemStack stack) {
-        return super.isFoil(stack) || SyringeEffects.isUnknown(stack);
-    }
-
-    /**
      * ПКМ: укол себе. Игрок сразу теряет 1 сердце, дальше отыгрывается
      * арбалетная анимация, по её окончании эффект переезжает в шприц.
      *

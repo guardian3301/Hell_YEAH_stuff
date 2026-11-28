@@ -37,13 +37,10 @@ public final class ClientSetup {
         event.enqueueWork(() -> {
             ItemProperties.register(ModItems.MULTI_CROSSBOW.get(),
                     ResourceLocation.withDefaultNamespace("pull"),
-                    (stack, level, entity, seed) -> {
-                        if (entity == null) return 0.0F;
-                        return CrossbowItem.isCharged(stack) ? 0.0F : (float) (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / (float) CrossbowItem.getChargeDuration(stack, entity);
-                    });
+                    (stack, level, entity, seed) -> CrossbowPullWindow.pull(entity, stack));
             ItemProperties.register(ModItems.MULTI_CROSSBOW.get(),
                     ResourceLocation.withDefaultNamespace("pulling"),
-                    (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack && !CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
+                    (stack, level, entity, seed) -> CrossbowPullWindow.isPulling(entity, stack) ? 1.0F : 0.0F);
             ItemProperties.register(ModItems.MULTI_CROSSBOW.get(),
                     ResourceLocation.withDefaultNamespace("charged"),
                     (stack, level, entity, seed) -> CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
@@ -51,13 +48,13 @@ public final class ClientSetup {
                     ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "explosive"),
                     (stack, level, entity, seed) -> {
                         ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
-                        return charged != null && charged.contains(ModItems.EXPLOSIVE_DART.get()) ? 1.0F : 0.0F;
+                        return charged != null && charged.contains(ModItems.EXPLOSIVE_BOLT.get()) ? 1.0F : 0.0F;
                     });
             ItemProperties.register(ModItems.MULTI_CROSSBOW.get(),
                     ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "grapple"),
                     (stack, level, entity, seed) -> {
                         ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
-                        return charged != null && charged.contains(ModItems.GRAPPLE_DART.get()) ? 1.0F : 0.0F;
+                        return charged != null && charged.contains(ModItems.GRAPPLE_BOLT.get()) ? 1.0F : 0.0F;
                     });
             ItemProperties.register(ModItems.MULTI_CROSSBOW.get(),
                     ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "amethyst"),
@@ -67,12 +64,16 @@ public final class ClientSetup {
                     });
             ItemProperties.register(ModItems.MULTI_CROSSBOW.get(),
                     ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "grenades"),
-                    (stack, level, entity, seed) -> 0.0F);
+                    // Модель multi_crossbow_amethyst_grenade требует grenades=1,
+                    // иначе зачарование «Аметистовые гранаты» никогда не покажет
+                    // свой вид заряженного арбалета.
+                    (stack, level, entity, seed) ->
+                            ModEnchantments.level(stack, ModEnchantments.AMETHYST_GRENADES) > 0 ? 1.0F : 0.0F);
             Item crossbow = ModItems.RAIL_CROSSBOW.get();
             ItemProperties.register(crossbow, ResourceLocation.withDefaultNamespace("pull"),
-                (stack, level, entity, seed) -> entity == null ? 0.0F : CrossbowItem.isCharged(stack) ? 0.0F : (float)(stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / (float)CrossbowItem.getChargeDuration(stack, entity));
+                (stack, level, entity, seed) -> CrossbowPullWindow.pull(entity, stack));
             ItemProperties.register(crossbow, ResourceLocation.withDefaultNamespace("pulling"),
-                (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack && !CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
+                (stack, level, entity, seed) -> CrossbowPullWindow.isPulling(entity, stack) ? 1.0F : 0.0F);
             ItemProperties.register(crossbow, ResourceLocation.withDefaultNamespace("charged"),
                 (stack, level, entity, seed) -> RailCrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
             ItemProperties.register(crossbow, ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "amethyst"),
@@ -85,16 +86,17 @@ public final class ClientSetup {
                 (stack, level, entity, seed) -> ModEnchantments.level(stack, ModEnchantments.AMETHYST_CONDENSER) / 3.0F);
             ItemProperties.register(crossbow, ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "syringe"),
                 (stack, level, entity, seed) -> RailCrossbowItem.isSyringeLoaded(stack) ? 1.0F : 0.0F);
-            // Есть ли в заряженном шприц-болте эффект: 0 — пустой болт
-            // (текстура rail_crossbow_syringe_bolt_empty), 1 — с жидкостью.
+            // Есть ли в заряженном шприц-дротике эффект: 0 — пустой дротик
+            // (текстура rail_crossbow_syringe_dart_empty), 1 — с жидкостью.
             ItemProperties.register(crossbow, ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "syringe_content"),
                 (stack, level, entity, seed) -> RailCrossbowItem.isSyringeLoadedWithContent(stack) ? 1.0F : 0.0F);
-            // Уровень заполнения: 100% — боевой шприц заряжен, 75% — шприц-болт
-            // (он несёт только 75% длительности эффекта).
+            // Уровень заполнения модели: 1.0 — боевой шприц заряжен,
+            // 0.75 — шприц-дротик (порог между пустой и полной текстурой
+            // в модели syringe_dart, сам эффект переносится целиком).
             ItemProperties.register(ModItems.BATTLE_SYRINGE.get(),
                     ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "fill"),
                     (stack, level, entity, seed) -> SyringeEffects.isCharged(stack) ? 1.0F : 0.0F);
-            ItemProperties.register(ModItems.SYRINGE_BOLT.get(),
+            ItemProperties.register(ModItems.SYRINGE_DART.get(),
                     ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "fill"),
                     (stack, level, entity, seed) -> SyringeEffects.isCharged(stack) ? 0.75F : 0.0F);
         });
@@ -148,19 +150,26 @@ public final class ClientSetup {
 
     @SubscribeEvent
     static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.DART.get(), DartRenderer::new);
-        event.registerEntityRenderer(ModEntities.EXPLOSIVE_DART.get(), ExplosiveDartRenderer::new);
-        event.registerEntityRenderer(ModEntities.GRAPPLE_DART.get(), GrappleDartRenderer::new);
+        event.registerEntityRenderer(ModEntities.BOLT.get(), BoltRenderer::new);
+        event.registerEntityRenderer(ModEntities.EXPLOSIVE_BOLT.get(), ExplosiveBoltRenderer::new);
+        event.registerEntityRenderer(ModEntities.GRAPPLE_BOLT.get(), GrappleBoltRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_SHARD.get(), AmethystShardRenderer::new);
         event.registerEntityRenderer(ModEntities.AMETHYST_GRENADE.get(), AmethystGrenadeRenderer::new);
-        event.registerEntityRenderer(ModEntities.IRON_BOLT.get(), IronBoltRenderer::new);
-        event.registerEntityRenderer(ModEntities.AMETHYST_BOLT.get(), AmethystBoltRenderer::new);
-        event.registerEntityRenderer(ModEntities.SYRINGE_BOLT.get(), SyringeBoltRenderer::new);
+        event.registerEntityRenderer(ModEntities.IRON_DART.get(), IronDartRenderer::new);
+        event.registerEntityRenderer(ModEntities.AMETHYST_DART.get(), AmethystDartRenderer::new);
+        event.registerEntityRenderer(ModEntities.SYRINGE_DART.get(), SyringeDartRenderer::new);
     }
 
     @SubscribeEvent
     static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.DASH_TRAIL.get(), sprites -> new DashTrailParticle.Provider(sprites));
+        // Три вида аметистовой пыли, у каждого свой JSON и своя анимация.
+        event.registerSpriteSet(ModParticles.AMETHYST_DUST_GLINT.get(),
+                sprites -> new AmethystDustParticle.Provider(sprites, AmethystDustParticle.Variant.GLINT));
+        event.registerSpriteSet(ModParticles.AMETHYST_DUST_SHIMMER.get(),
+                sprites -> new AmethystDustParticle.Provider(sprites, AmethystDustParticle.Variant.SHIMMER));
+        event.registerSpriteSet(ModParticles.AMETHYST_DUST_SPARK.get(),
+                sprites -> new AmethystDustParticle.Provider(sprites, AmethystDustParticle.Variant.SPARK));
     }
 
     @SubscribeEvent
@@ -174,7 +183,7 @@ public final class ClientSetup {
         event.registerItem(new RailCrossbowClientExtensions(), ModItems.RAIL_CROSSBOW.get());
         // Арбалетная поза рук: укол (charge) и заряженный предмет (hold).
         event.registerItem(new SyringeClientExtensions(),
-                ModItems.BATTLE_SYRINGE.get(), ModItems.SYRINGE_BOLT.get());
+                ModItems.BATTLE_SYRINGE.get(), ModItems.SYRINGE_DART.get());
         // Зелье во второй руке при заливке в шприц — статичная поза «у рта».
         // Ванильные зелья своих расширений не имеют, поэтому регистрация
         // не конфликтует; обычное питьё обрабатывается как раньше.
@@ -185,7 +194,7 @@ public final class ClientSetup {
     /**
      * Тонировка слоя жидкости.
      *
-     * <p>В моделях шприца/болта {@code layer0} — жидкость (tintindex 0),
+     * <p>В моделях шприца/дротика {@code layer0} — жидкость (tintindex 0),
      * {@code layer1} — корпус (tintindex 1). Цвет берётся из
      * {@code potion_contents}: усреднение цветов эффектов с весом
      * «уровень + 1», ровно как у ванильного зелья. Для остальных слоёв
@@ -194,7 +203,7 @@ public final class ClientSetup {
     @SubscribeEvent
     static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tintIndex) -> tintIndex == 0 ? SyringeEffects.color(stack) : -1,
-                ModItems.BATTLE_SYRINGE.get(), ModItems.SYRINGE_BOLT.get());
+                ModItems.BATTLE_SYRINGE.get(), ModItems.SYRINGE_DART.get());
         event.register((stack, tintIndex) -> tintIndex == 0
                         ? RailCrossbowItem.syringeColor(stack) : -1,
                 ModItems.RAIL_CROSSBOW.get());

@@ -18,7 +18,7 @@ public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
             DeferredRegister.create(Registries.SOUND_EVENT, HellYeahStuffMod.MODID);
 
-    /** Свист болта в полёте — единоразово после 20 пройденных блоков. */
+    /** Свист дротика в полёте — единоразово после 20 пройденных блоков. */
     public static final DeferredHolder<SoundEvent, SoundEvent> BOLT_WHISTLE =
             register("bolt_whistle");
 

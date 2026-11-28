@@ -40,15 +40,15 @@
     },
     {
       "predicate": {"charged": 1},
-      "model": "hell_yeah_stuff:item/multi_crossbow_dart"
+      "model": "hell_yeah_stuff:item/multi_crossbow_bolt"
     },
     {
       "predicate": {"charged": 1, "hell_yeah_stuff:explosive": 1},
-      "model": "hell_yeah_stuff:item/multi_crossbow_explosive_dart"
+      "model": "hell_yeah_stuff:item/multi_crossbow_explosive_bolt"
     },
     {
       "predicate": {"charged": 1, "hell_yeah_stuff:grapple": 1},
-      "model": "hell_yeah_stuff:item/multi_crossbow_grapple_dart"
+      "model": "hell_yeah_stuff:item/multi_crossbow_grapple_bolt"
     },
     {
       "predicate": {"charged": 1, "hell_yeah_stuff:amethyst": 1},

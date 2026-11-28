@@ -4,12 +4,16 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Скрытная накидка — аксессуар слота Curios «body» (туловище).
- * Надевается и отображается только из слота Curios (не броня).
+ * Скрытная накидка — Curios-аксессуар слота «back» (спина, тег
+ * {@code curios:back}). Надевается и отображается только из слота Curios
+ * (не броня), поэтому брони не даёт.
  *
- * <p>Механика скрытности — клиентская (см.
- * {@link com.example.hell_yeah_stuff.client.StealthCloakHandler}); рендер на
- * спине поверх брони — {@link com.example.hell_yeah_stuff.client.StealthCloakCuriosRenderer}.
+ * <p>Зажатый Shift при надетой накидке включает скрытность: остальные игроки
+ * перестают видеть владельца, а мобы сбрасывают цель и не берут его в цель
+ * с дистанции больше 0.75 блока (см.
+ * {@link com.example.hell_yeah_stuff.event.StealthCloakServerHandler}).
+ * Клиентская часть — {@link com.example.hell_yeah_stuff.client.StealthCloakHandler};
+ * рендер на спине поверх брони — {@link com.example.hell_yeah_stuff.client.StealthCloakCuriosRenderer}.
  *
  * <p>Подсказка по SHIFT добавляется клиентским
  * {@link com.example.hell_yeah_stuff.client.ItemTooltipHandler}, как у остальных

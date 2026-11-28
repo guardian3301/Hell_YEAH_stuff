@@ -25,7 +25,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "hell_yeah_stuff:dart",
+          "name": "hell_yeah_stuff:bolt",
           "weight": 6,
           "functions": [
             {
@@ -55,7 +55,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "hell_yeah_stuff:explosive_dart",
+          "name": "hell_yeah_stuff:explosive_bolt",
           "weight": 3,
           "functions": [
             {
@@ -141,6 +141,11 @@
           "type": "minecraft:item",
           "name": "hell_yeah_stuff:multi_crossbow",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "hell_yeah_stuff:stealth_cloak",
+          "weight": 2
         },
         {
           "type": "minecraft:item",

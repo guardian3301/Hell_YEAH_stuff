@@ -13,6 +13,7 @@ import net.minecraft.world.item.TooltipFlag;
  */
 public class BeltSlotCurioItem extends Item {
 
+    /** Ключ постоянной строки тултипа; {@code null} — строка не добавляется. */
     private final String tooltipKey;
 
     public BeltSlotCurioItem(Properties properties, String tooltipKey) {
@@ -20,9 +21,16 @@ public class BeltSlotCurioItem extends Item {
         this.tooltipKey = tooltipKey;
     }
 
+    /** Аксессуар без постоянной строки тултипа (подсказки даёт SHIFT-обработчик). */
+    public BeltSlotCurioItem(Properties properties) {
+        this(properties, null);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(this.tooltipKey).withStyle(ChatFormatting.GRAY));
+        if (this.tooltipKey != null) {
+            tooltip.add(Component.translatable(this.tooltipKey).withStyle(ChatFormatting.GRAY));
+        }
         super.appendHoverText(stack, context, tooltip, flag);
     }
 }

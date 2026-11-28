@@ -105,21 +105,21 @@
       "predicate": {
         "charged": 1
       },
-      "model": "hell_yeah_stuff:item/rail_crossbow_iron_bolt"
+      "model": "hell_yeah_stuff:item/rail_crossbow_iron_dart"
     },
     {
       "predicate": {
         "charged": 1,
         "hell_yeah_stuff:amethyst": 1
       },
-      "model": "hell_yeah_stuff:item/rail_crossbow_amethyst_bolt"
+      "model": "hell_yeah_stuff:item/rail_crossbow_amethyst_dart"
     },
     {
       "predicate": {
         "charged": 1,
         "hell_yeah_stuff:syringe": 1
       },
-      "model": "hell_yeah_stuff:item/rail_crossbow_syringe_bolt_empty"
+      "model": "hell_yeah_stuff:item/rail_crossbow_syringe_dart_empty"
     },
     {
       "predicate": {
@@ -127,7 +127,7 @@
         "hell_yeah_stuff:syringe": 1,
         "hell_yeah_stuff:syringe_content": 1
       },
-      "model": "hell_yeah_stuff:item/rail_crossbow_syringe_bolt"
+      "model": "hell_yeah_stuff:item/rail_crossbow_syringe_dart"
     },
     {
       "predicate": {

@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent;
  *
  * <p>Важно: подменяем боеприпас <b>всегда</b>, даже если в событие пришёл
  * непустой стак. У мобов скелет приходит со «стрелой» по умолчанию, и именно
- * из-за неё арбалет заряжался стрелами вместо дротиков/осколков.
+ * из-за неё арбалет заряжался стрелами вместо болтов/осколков.
  */
 @EventBusSubscriber(modid = HellYeahStuffMod.MODID)
 public final class SkeletonCrossbowAmmoHandler {
@@ -44,6 +44,6 @@ public final class SkeletonCrossbowAmmoHandler {
         boolean amethyst = MultiCrossbowItem.hasAmethystAmmo(weapon)
                 || SkeletonCrossbowSupport.hasAmethystAmmo(entity);
         event.setProjectileItemStack(
-                new ItemStack(amethyst ? Items.AMETHYST_SHARD : ModItems.DART.get()));
+                new ItemStack(amethyst ? Items.AMETHYST_SHARD : ModItems.BOLT.get()));
     }
 }

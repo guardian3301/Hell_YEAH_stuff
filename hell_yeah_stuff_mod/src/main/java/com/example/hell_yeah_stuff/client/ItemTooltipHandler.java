@@ -57,8 +57,11 @@ public final class ItemTooltipHandler {
             details.add(ShiftTooltip.detail(DETAIL + "battle_syringe.inject"));
             details.add(ShiftTooltip.detail(DETAIL + "battle_syringe.attack"));
         }
-        if (stack.is(ModItems.SYRINGE_BOLT.get())) {
-            details.add(ShiftTooltip.detail(DETAIL + "syringe_bolt"));
+        if (stack.is(ModItems.SYRINGE_DART.get())) {
+            details.add(ShiftTooltip.detail(DETAIL + "syringe_dart"));
+        }
+        if (stack.is(ModItems.AMETHYST_DART.get())) {
+            details.add(ShiftTooltip.detail(DETAIL + "amethyst_dart"));
         }
         if (stack.is(ModItems.STEALTH_CLOAK.get())) {
             details.add(ShiftTooltip.detail(DETAIL + "stealth_cloak"));
@@ -84,6 +87,9 @@ public final class ItemTooltipHandler {
         }
         if (ModEnchantments.level(stack, ModEnchantments.SNEAKY_STRIKE) > 0) {
             details.add(ShiftTooltip.detail(DETAIL + "sneaky_strike"));
+        }
+        if (ModEnchantments.level(stack, ModEnchantments.SOUL_BOUND) > 0) {
+            details.add(ShiftTooltip.detail(DETAIL + "soul_bound"));
         }
     }
 

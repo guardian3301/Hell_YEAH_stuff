@@ -58,7 +58,7 @@ public final class SyringeArmAnimator {
     }
 
     private static boolean isSyringe(ItemStack stack) {
-        return stack.is(ModItems.BATTLE_SYRINGE.get()) || stack.is(ModItems.SYRINGE_BOLT.get());
+        return stack.is(ModItems.BATTLE_SYRINGE.get()) || stack.is(ModItems.SYRINGE_DART.get());
     }
 
     /** Углы натяжения арбалета — только держащей руке. */

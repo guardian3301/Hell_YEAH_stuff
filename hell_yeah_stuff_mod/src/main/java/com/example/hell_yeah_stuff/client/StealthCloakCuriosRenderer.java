@@ -17,14 +17,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.function.Supplier;
 
 /**
- * Рендер накидки из слота Curios «body» — рисует модель накидки на спине
+ * Рендер накидки из слота Curios «back» — рисует модель накидки на спине
  * игрока поверх брони.
  *
  * <p>Мод не имеет компайл-зависимости от Curios (весь интеграционный слой —

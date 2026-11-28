@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Хвост PlayerModel#setupAnim: после всей ванильной анимации рука,
- * держащая трос цепкого дротика, вытягивается в сторону дротика
+ * держащая трос цепкого болта, вытягивается в сторону болта
  * (угол «хитбокс игрока → сущность верёвки») — см. GrappleArmAnimator.
  * Инъекция в хвост обязательна: раньше ванилла перезаписала бы углы.
  */
@@ -25,7 +25,7 @@ public abstract class PlayerModelMixin {
     private void hys$grappleRopeArm(LivingEntity entity, float limbSwing, float limbSwingAmount,
                                     float ageInTicks, float netHeadYaw, float headPitch,
                                     CallbackInfo ci) {
-        // Сначала шприц (одна рука), затем трос: у цепкого дротика поза
+        // Сначала шприц (одна рука), затем трос: у цепкого болта поза
         // приоритетнее — верёвка должна выходить ровно из кисти.
         SyringeArmAnimator.pose((PlayerModel<?>) (Object) this, entity);
         GrappleArmAnimator.pose((PlayerModel<?>) (Object) this, entity);

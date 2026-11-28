@@ -1,19 +1,18 @@
 package com.example.hell_yeah_stuff.registry;
 
 import com.example.hell_yeah_stuff.HellYeahStuffMod;
-import com.example.hell_yeah_stuff.item.AmethystBoltItem;
+import com.example.hell_yeah_stuff.item.AmethystDartItem;
 import com.example.hell_yeah_stuff.item.BattleSyringeItem;
 import com.example.hell_yeah_stuff.item.BeltSlotCurioItem;
-import com.example.hell_yeah_stuff.item.DartItem;
-import com.example.hell_yeah_stuff.item.ExplosiveDartItem;
-import com.example.hell_yeah_stuff.item.GrappleDartItem;
-import com.example.hell_yeah_stuff.item.IronBoltItem;
+import com.example.hell_yeah_stuff.item.BoltItem;
+import com.example.hell_yeah_stuff.item.ExplosiveBoltItem;
+import com.example.hell_yeah_stuff.item.GrappleBoltItem;
+import com.example.hell_yeah_stuff.item.IronDartItem;
 import com.example.hell_yeah_stuff.item.MultiCrossbowItem;
 import com.example.hell_yeah_stuff.item.RailCrossbowItem;
-import com.example.hell_yeah_stuff.item.SyringeBoltItem;
+import com.example.hell_yeah_stuff.item.SyringeDartItem;
 import com.example.hell_yeah_stuff.item.TacticalHolsterItem;
 import com.example.hell_yeah_stuff.item.StealthCloakItem;
-import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorMaterial;
@@ -38,34 +37,36 @@ public final class ModItems {
     public static final DeferredItem<Item> RAIL_CROSSBOW = ITEMS.register("rail_crossbow",
             () -> new RailCrossbowItem(new Item.Properties().stacksTo(1).durability(465)));
 
-    /** Обычный дротик — расходник без прочности, стак 64. */
-    public static final DeferredItem<Item> DART = ITEMS.register("dart",
-            () -> new DartItem(new Item.Properties()));
+    /** Обычный болт — боеприпас мульти-арбалета, расходник без прочности, стак 64. */
+    public static final DeferredItem<Item> BOLT = ITEMS.register("bolt",
+            () -> new BoltItem(new Item.Properties()));
 
-    public static final DeferredItem<Item> EXPLOSIVE_DART = ITEMS.register("explosive_dart",
-            () -> new ExplosiveDartItem(new Item.Properties()));
+    public static final DeferredItem<Item> EXPLOSIVE_BOLT = ITEMS.register("explosive_bolt",
+            () -> new ExplosiveBoltItem(new Item.Properties()));
 
-    /** Цепкий дротик (крюк-кошка) — расходник без прочности. */
-    public static final DeferredItem<Item> GRAPPLE_DART = ITEMS.register("grapple_dart",
-            () -> new GrappleDartItem(new Item.Properties()));
+    /** Цепкий болт (крюк-кошка) — расходник без прочности. */
+    public static final DeferredItem<Item> GRAPPLE_BOLT = ITEMS.register("grapple_bolt",
+            () -> new GrappleBoltItem(new Item.Properties()));
 
-    /** Железный болт — боеприпас рельсового арбалета, стак 64. */
-    public static final DeferredItem<Item> IRON_BOLT = ITEMS.register("iron_bolt",
-            () -> new IronBoltItem(new Item.Properties()));
-
-    /**
-     * Аметистовый болт — синтезируется только зачарованием «Аметистовый
-     * конденсатор» и живёт только внутри компонента заряженных снарядов.
-     */
-    public static final DeferredItem<Item> AMETHYST_BOLT = ITEMS.register("amethyst_bolt",
-            () -> new AmethystBoltItem(new Item.Properties()));
+    /** Железный дротик — боеприпас рельсового арбалета, стак 64. */
+    public static final DeferredItem<Item> IRON_DART = ITEMS.register("iron_dart",
+            () -> new IronDartItem(new Item.Properties()));
 
     /**
-     * Шприц-болт — боеприпас рельсового арбалета с эффектом внутри.
-     * Заряжается уколом в себя (ПКМ), несёт 75% эффекта.
+     * Аметистовый дротик — боеприпас рельсового арбалета. Скрафтить нельзя:
+     * его синтезирует зачарование «Аметистовый конденсатор» или продаёт
+     * лучник-мастер (см. ModTrades).
      */
-    public static final DeferredItem<Item> SYRINGE_BOLT = ITEMS.register("syringe_bolt",
-            () -> new SyringeBoltItem(new Item.Properties()));
+    public static final DeferredItem<Item> AMETHYST_DART = ITEMS.register("amethyst_dart",
+            () -> new AmethystDartItem(new Item.Properties()));
+
+    /**
+     * Шприц-дротик — боеприпас рельсового арбалета с эффектом внутри.
+     * Заряжается уколом в себя (ПКМ), забирает эффект игрока целиком
+     * (см. {@code SyringeEffects#DART_TRANSFER}).
+     */
+    public static final DeferredItem<Item> SYRINGE_DART = ITEMS.register("syringe_dart",
+            () -> new SyringeDartItem(new Item.Properties()));
 
     /**
      * Боевой шприц — меч на 325 использований: урон 5, скорость атаки 1.7.
@@ -80,9 +81,10 @@ public final class ModItems {
                     "tooltip.hell_yeah_stuff.block_magazine"));
 
     // Тактическая кобура — Curios-аксессуар слота «belt»: хранит один инструмент/оружие (бинд V).
+    // Постоянной строки тултипа нет: всё, что нужно, показывает SHIFT-подсказка
+    // (см. ItemTooltipHandler -> tooltip.hell_yeah_stuff.detail.tactical_holster).
     public static final DeferredItem<Item> TACTICAL_HOLSTER = ITEMS.register("tactical_holster",
-            () -> new TacticalHolsterItem(new Item.Properties().stacksTo(1),
-                    "tooltip.hell_yeah_stuff.tactical_holster"));
+            () -> new TacticalHolsterItem(new Item.Properties().stacksTo(1)));
 
     /**
      * Материал скрытной накидки: защиты нет (это плащ, не броня),
@@ -98,12 +100,13 @@ public final class ModItems {
             0.0F,
             0.0F);
 
-    // Скрытная накидка — нагрудный плащ: зажатый Shift полностью отключает рендер игрока.
+    // Скрытная накидка — Curios-аксессуар слота «back»: зажатый Shift делает
+    // владельца невидимым для остальных и сбрасывает цель мобов.
     public static final DeferredItem<Item> STEALTH_CLOAK = ITEMS.register("stealth_cloak",
             () -> new StealthCloakItem(new Item.Properties().stacksTo(1)));
 
     // ------------------------------------------------------------------
-    // Ингредиенты для крафта арбалетов и болтов
+    // Ингредиенты для крафта арбалетов, болтов и дротиков
     // ------------------------------------------------------------------
 
     /** Тетива — ингредиент, обычный стак 64. */

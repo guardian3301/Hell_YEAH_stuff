@@ -3,12 +3,10 @@ package com.example.hell_yeah_stuff.item;
 import com.example.hell_yeah_stuff.compat.CuriosCompat;
 import com.example.hell_yeah_stuff.entity.AmethystGrenadeEntity;
 import com.example.hell_yeah_stuff.entity.AmethystShardEntity;
-import com.example.hell_yeah_stuff.entity.GrappleDartEntity;
+import com.example.hell_yeah_stuff.entity.GrappleBoltEntity;
 import com.example.hell_yeah_stuff.registry.ModEnchantments;
 import com.example.hell_yeah_stuff.registry.ModItems;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -23,9 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,7 +28,8 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * A multi crossbow that ONLY accepts the mod's darts and the grapple dart.
+ * A multi crossbow that ONLY accepts the mod's bolts (regular, explosive,
+ * grapple) and amethyst shards. Vanilla arrows and fireworks are rejected.
  * Charged ammo is stored via the modern Data Components API
  * ({@link DataComponents#CHARGED_PROJECTILES}) instead of legacy NBT.
  *
@@ -41,15 +37,15 @@ import java.util.function.Predicate;
  * НЕ заряжает/стреляет, а ОТЦЕПЛЯЕТ крюк с РЫВКОМ в направлении
  * взгляда поверх набранной скорости (release-dash как в DL2).
  * Пока крюк воткнут, игрок привязан тросом автоматически
- * (маятниковая физика а-ля Dying Light 2 — см. GrappleDartEntity#tick).
+ * (маятниковая физика а-ля Dying Light 2 — см. GrappleBoltEntity#tick).
  */
 public class MultiCrossbowItem extends CrossbowItem {
 
-    /** Дротики, цепкий дротик и осколок аметиста. Стрелы и фейерверки отклоняются. */
+    /** Болты, цепкий болт и осколок аметиста. Стрелы и фейерверки отклоняются. */
     public static final Predicate<ItemStack> SUPPORTED_AMMO =
-            stack -> stack.is(ModItems.DART.get())
-                    || stack.is(ModItems.EXPLOSIVE_DART.get())
-                    || stack.is(ModItems.GRAPPLE_DART.get())
+            stack -> stack.is(ModItems.BOLT.get())
+                    || stack.is(ModItems.EXPLOSIVE_BOLT.get())
+                    || stack.is(ModItems.GRAPPLE_BOLT.get())
                     || stack.is(Items.AMETHYST_SHARD);
 
     /** Осколков в дробовом веере аметистового заряда. */
@@ -85,7 +81,7 @@ public class MultiCrossbowItem extends CrossbowItem {
      */
     @Override
     public ItemStack getDefaultCreativeAmmo(@Nullable Player player, ItemStack projectileWeaponItem) {
-        return new ItemStack(ModItems.DART.get());
+        return new ItemStack(ModItems.BOLT.get());
     }
 
     @Override
@@ -93,15 +89,15 @@ public class MultiCrossbowItem extends CrossbowItem {
         // Активный крюк? Тогда ПКМ отцепляет с рывком — без зарядки/выстрела.
         // findActive работает на обеих сторонах (состояние синхронизировано),
         // поэтому клиент не начнёт ложную анимацию зарядки.
-        GrappleDartEntity dart = GrappleDartEntity.findActive(level, player);
-        if (dart != null) {
+        GrappleBoltEntity bolt = GrappleBoltEntity.findActive(level, player);
+        if (bolt != null) {
             if (level.isClientSide) {
                 // Рывок — на клиенте: добавляется к РЕАЛЬНОЙ текущей скорости
                 // качания (движение игрока клиент-авторитативно).
-                dart.applyDetachDash(player);
+                bolt.applyDetachDash(player);
             } else {
-                // Сервер только убирает дротик и играет звук — скорость не трогает.
-                dart.detach();
+                // Сервер только убирает болт и играет звук — скорость не трогает.
+                bolt.detach();
             }
             return InteractionResultHolder.consume(player.getItemInHand(hand));
         }
@@ -147,23 +143,9 @@ public class MultiCrossbowItem extends CrossbowItem {
     // ---------------------------------------------------------------
     // Аметистовый боезапас: обычный осколок аметиста = дробовой веер;
     // с зачарованием «Аметистовые гранаты» тот же осколок летит
-    // контактной гранатой. Остальные дротики стреляют штатным путём
+    // контактной гранатой. Остальные болты стреляют штатным путём
     // CrossbowItem.
     // ---------------------------------------------------------------
-
-    // Arced aiming: lift = horizDist * factor, clamped to 3 blocks, central vector only
-    public static net.minecraft.world.phys.Vec3 arcAim(net.minecraft.world.phys.Vec3 dir, double horizDist, double factor) {
-        double lift = Math.min(3.0, horizDist * factor);
-        return new net.minecraft.world.phys.Vec3(dir.x, dir.y + lift * 0.08, dir.z).normalize();
-    }
-    private static boolean shouldArc(LivingEntity shooter) {
-        try {
-            if (shooter instanceof net.minecraft.world.entity.player.Player) {
-                return com.example.hell_yeah_stuff.config.CommonConfig.INSTANCE.applyArcToPlayers.get();
-            }
-        } catch (Throwable ignored) {}
-        return true;
-    }
 
     /**
      * Углы наведения {pitch, yaw} в градусах. Повторяет расчёт ванильного
@@ -197,23 +179,15 @@ public class MultiCrossbowItem extends CrossbowItem {
             }
         }
         if (!amethyst) {
-            // Передаём дротику руку выстрела: верёвка цепкого дротика
-            // будет исходить из ПРОТИВОПОЛОЖНОЙ руки (см. GrappleDartEntity).
-            GrappleDartEntity.beginShot(hand);
+            // Передаём болту руку выстрела: верёвка цепкого болта
+            // будет исходить из ПРОТИВОПОЛОЖНОЙ руки (см. GrappleBoltEntity).
+            GrappleBoltEntity.beginShot(hand);
             try {
-                if (target != null && shouldArc(shooter)) {
-                    double dx = target.getX() - shooter.getX();
-                    double dz = target.getZ() - shooter.getZ();
-                    double horiz = Math.sqrt(dx*dx + dz*dz);
-                    double factor = 1.5;
-                    try { factor = com.example.hell_yeah_stuff.config.CommonConfig.INSTANCE.multicrossbowArcMultiplier.get(); } catch (Throwable ignored) {}
-                    // apply arc via shootWithArc subclass behavior: use custom spawn with lifted vector (handled by overriding perform)
-                    // For vanilla path, nudge projectile gravity fix: lift central vector only
-                    // Use reflection-like: shoot then adjust? Simpler: override velocity via direct arcAim on first projectile
-                }
+                // Баллистику обычных болтов считает ванильный CrossbowItem#shoot:
+                // при наличии цели он сам добавляет подъём horizDist * 0.2.
                 super.shoot(level, shooter, hand, weapon, projectileItems, velocity, inaccuracy, isCrit, target);
             } finally {
-                GrappleDartEntity.endShot();
+                GrappleBoltEntity.endShot();
             }
             return;
         }
@@ -281,7 +255,7 @@ public class MultiCrossbowItem extends CrossbowItem {
     public static final String TAG_AUTO = "hys_auto";
     /**
      * Моб-стрелок с аметистовым боезапасом: мульти-арбалет сам заряжается
-     * осколком аметиста (дробовой веер), а не дротиком. Флаг живёт в NBT
+     * осколком аметиста (дробовой веер), а не болтом. Флаг живёт в NBT
      * самого арбалета, поэтому переживает сохранение/загрузку вместе с мобом.
      */
     public static final String TAG_AMETHYST_AMMO = "hys_amethyst_ammo";
@@ -326,7 +300,7 @@ public class MultiCrossbowItem extends CrossbowItem {
         } else if (auto) {
             charges = 1; // авто-заряженный второй выстрел
         } else {
-            // Заряжен вручную: полный, если магазин готов и есть дротик про запас.
+            // Заряжен вручную: полный, если магазин готов и есть болт про запас.
             charges = magReady(player) && !player.getProjectile(stack).isEmpty() ? 2 : 1;
         }
         if (t.getBoolean(TAG_MAG) != mag || t.getInt(TAG_CHARGES) != charges || t.getBoolean(TAG_AUTO) != auto) {

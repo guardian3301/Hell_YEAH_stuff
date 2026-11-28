@@ -54,7 +54,7 @@ public final class SkeletonCrossbowSupport {
      * Надеть мульти-арбалет, явно указав тип боезапаса.
      *
      * @param amethyst {@code true} — стрелок заряжается осколком аметиста
-     *                 (дробовой веер), {@code false} — обычным дротиком
+     *                 (дробовой веер), {@code false} — обычным болтом
      */
     public static void equipMultiCrossbow(Mob mob, boolean amethyst) {
         ItemStack crossbow = new ItemStack(ModItems.MULTI_CROSSBOW.get());

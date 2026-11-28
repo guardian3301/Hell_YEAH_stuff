@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 /**
- * Арбалетная анимация для шприца и шприц-болта.
+ * Арбалетная анимация для шприца и шприц-дротика.
  *
  * <p>Во время укола (ПКМ) рука держится как при натяжении арбалета. Никаких
  * собственных замахов не добавляется. Готовый к удару (заряженный) предмет
@@ -34,9 +34,9 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 public class SyringeClientExtensions implements IClientItemExtensions {
 
     /**
-     * Подъём шприца при заливке из зелья — 5.5 единицы модели
-     * (5.5/16 = 0.34375 блока). В первом лице единица PoseStack равна одному
-     * пикселю текстуры предмета, поэтому переводим 5.5 единицы в 5.5/16.
+     * Подъём шприца при заливке из зелья — 7.6 единицы модели
+     * (7.6/16 = 0.475 блока). В первом лице единица PoseStack равна одному
+     * пикселю текстуры предмета, поэтому переводим 7.6 единицы в 7.6/16.
      */
     public static final float FILL_LIFT = 7.6F / 16.0F;
 

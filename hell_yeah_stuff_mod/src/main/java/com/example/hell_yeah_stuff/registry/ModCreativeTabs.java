@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
  * <ul>
  *   <li>арбалеты — сразу после ванильного арбалета;</li>
  *   <li>болты и дротики — к стрелам (после обычной стрелы);</li>
- *   <li>магазин и верёвка — к броне (после незеритовых ботинок);</li>
+ *   <li>магазин, кобура и накидка — к броне (после незеритовых ботинок);</li>
  *   <li>боевой шприц — к мечам (после незеритового меча).</li>
  * </ul>
  *
@@ -50,20 +50,20 @@ public final class ModCreativeTabs {
         event.insertAfter(new ItemStack(ModItems.RAIL_CROSSBOW.get()),
                 new ItemStack(ModItems.MULTI_CROSSBOW.get()), BOTH);
 
-        // Боеприпасы: дротики и болты — к стрелам, после обычной стрелы.
-        // Аметистового болта здесь нет: он не снаряд для игрока, а
-        // «placeholder»-боеприпас, который рельсовый арбалет генерирует сам
-        // (аметистовый конденсатор), поэтому в креативе ему делать нечего.
+        // Боеприпасы: болты и дротики — к стрелам, после обычной стрелы.
+        // Аметистового дротика здесь нет намеренно: в игре он добывается
+        // зачарованием «Аметистовый конденсатор» или покупкой у лучника-
+        // мастера, а не выдачей из креатива.
         event.insertAfter(new ItemStack(Items.ARROW),
-                new ItemStack(ModItems.DART.get()), BOTH);
-        event.insertAfter(new ItemStack(ModItems.DART.get()),
-                new ItemStack(ModItems.EXPLOSIVE_DART.get()), BOTH);
-        event.insertAfter(new ItemStack(ModItems.EXPLOSIVE_DART.get()),
-                new ItemStack(ModItems.GRAPPLE_DART.get()), BOTH);
-        event.insertAfter(new ItemStack(ModItems.GRAPPLE_DART.get()),
-                new ItemStack(ModItems.IRON_BOLT.get()), BOTH);
-        event.insertAfter(new ItemStack(ModItems.IRON_BOLT.get()),
-                new ItemStack(ModItems.SYRINGE_BOLT.get()), BOTH);
+                new ItemStack(ModItems.BOLT.get()), BOTH);
+        event.insertAfter(new ItemStack(ModItems.BOLT.get()),
+                new ItemStack(ModItems.EXPLOSIVE_BOLT.get()), BOTH);
+        event.insertAfter(new ItemStack(ModItems.EXPLOSIVE_BOLT.get()),
+                new ItemStack(ModItems.GRAPPLE_BOLT.get()), BOTH);
+        event.insertAfter(new ItemStack(ModItems.GRAPPLE_BOLT.get()),
+                new ItemStack(ModItems.IRON_DART.get()), BOTH);
+        event.insertAfter(new ItemStack(ModItems.IRON_DART.get()),
+                new ItemStack(ModItems.SYRINGE_DART.get()), BOTH);
 
         // Аксессуары: магазин, кобура и накидка — к броне, после незеритовых ботинок.
         event.insertAfter(new ItemStack(Items.NETHERITE_BOOTS),

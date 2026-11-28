@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Общая «кровь в шприце» для боевого шприца и шприц-болта.
+ * Общая «кровь в шприце» для боевого шприца и шприц-дротика.
  *
  * <p>Эффект живёт в ванильном компоненте {@link DataComponents#POTION_CONTENTS}
  * ({@link PotionContents}), поэтому цвет слоя жидкости, подсказка и длительность
@@ -42,10 +42,11 @@ import java.util.Optional;
  *   <li>игрок колет себя (ПКМ) — теряет 1 сердце;</li>
  *   <li>из его активных эффектов забирается доля {@code transfer} (уровень и
  *       длительность сохраняются);</li>
- *   <li>остаток {@code 1 - transfer} остаётся в крови игрока
- *       (шприц забирает 100%, болт — 75%, значит 25% остаётся);</li>
+ *   <li>остаток {@code 1 - transfer} остаётся в крови игрока; у обоих
+ *       предметов {@code transfer} равен 1.0 ({@link #FULL_TRANSFER} и
+ *       {@link #DART_TRANSFER}), поэтому эффект забирается целиком;</li>
  *   <li>эффект лежит в предмете и передаётся цели ударом (шприц) или
- *       попаданием болта.</li>
+ *       попаданием дротика.</li>
  * </ol>
  *
  * <p>Второй, более быстрый путь — заливка из зелья: если во второй руке лежит
@@ -60,8 +61,8 @@ public final class SyringeEffects {
 
     /** Шприц забирает эффект целиком. */
     public static final float FULL_TRANSFER = 1.0F;
-    /** Шприц-болт забирает 75%, 25% остаётся игроку. */
-    public static final float BOLT_TRANSFER = 1.0F;
+    /** Шприц-дротик забирает эффект так же целиком, как и боевой шприц. */
+    public static final float DART_TRANSFER = 1.0F;
 
     /** Цвет «нет жидкости» — слой не тонируется. */
     public static final int NO_COLOR = -1;
@@ -346,7 +347,7 @@ public final class SyringeEffects {
      * В другой руке лежит зелье, из которого есть что залить.
      *
      * <p>Заряженный шприц заливкой не занимается: у боевого шприца на нём
-     * висит укол себе (SHIFT+ПКМ), у болта — отказ. Без этой проверки
+     * висит укол себе (SHIFT+ПКМ), у дротика — отказ. Без этой проверки
      * анимация заливки включалась бы и во время укола себе, если во второй
      * руке случайно лежит зелье.
      */
@@ -376,9 +377,9 @@ public final class SyringeEffects {
         return contents;
     }
 
-    /** Предмет — шприц или шприц-болт. */
+    /** Предмет — шприц или шприц-дротик. */
     public static boolean isSyringe(ItemStack stack) {
-        return stack.getItem() instanceof BattleSyringeItem || stack.getItem() instanceof SyringeBoltItem;
+        return stack.getItem() instanceof BattleSyringeItem || stack.getItem() instanceof SyringeDartItem;
     }
 
     private SyringeEffects() {}

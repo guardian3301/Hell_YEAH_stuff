@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " I ",
+    "III",
+    " H "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "H": { "item": "minecraft:tripwire_hook" }
+  },
+  "result": {
+    "id": "hell_yeah_stuff:crossbow_block",
+    "count": 2
+  }
+}
