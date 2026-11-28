@@ -6,20 +6,42 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
+import net.neoforged.neoforge.event.village.WandererTradesEvent;
 
 /**
  * Торговля мода.
+ *
+ * <p><b>Странствующий торговец</b> — магическая роба (она же скрытная накидка)
+ * в пуле редких сделок. Ванильный пул редких сделок — плоский массив из
+ * 6 записей, из которого торговец берёт ОДНУ запись через
+ * {@code random.nextInt(length)}. Весов у записей нет, поэтому вес сделки
+ * задаётся числом её копий в пуле: {@code MAGIC_ROBE_RARE_COPIES} копий дают
+ * шанс {@code 4 / (6 + 4)} = 40 % за визит вместо прежних {@code 1 / 7} ≈ 14 %.
  *
  * <p><b>Лучник (fletcher)</b> — арбалеты мода и боезапас к ним, по уровню
  * профессии: боезапас рано и дёшево, арбалеты — как «экспертные» товары
  * уровня 4–5 (мульти-арбалет у эксперта, рельсовый у мастера).
  *
- * <p>Скрытной накидки здесь нет намеренно: она добывается только из
- * лут-таблиц (см. {@code data/hell_yeah_stuff/loot_table/chests/hunters_stash.json}),
- * ни крафта, ни продажи у неё нет.
+ * <p>Крафта у робы по-прежнему нет: только редкая сделка торговца и лут-таблица
+ * охотничьего схрона ({@code data/hell_yeah_stuff/loot_table/chests/hunters_stash.json}).
  */
 @EventBusSubscriber(modid = HellYeahStuffMod.MODID)
 public final class ModTrades {
+
+    /**
+     * Сколько копий сделки кладём в пул редких сделок торговца.
+     * Редкая сделка выбирается равномерно, поэтому копии = вес.
+     */
+    private static final int MAGIC_ROBE_RARE_COPIES = 4;
+
+    @SubscribeEvent
+    static void onWandererTrades(WandererTradesEvent event) {
+        for (int copy = 0; copy < MAGIC_ROBE_RARE_COPIES; copy++) {
+            // Цена 8 изумрудов, 1 роба за сделку, 2 использования за визит.
+            event.getRareTrades().add(new VillagerTrades.ItemsForEmeralds(
+                    ModItems.STEALTH_CLOAK.get(), 8, 1, 2, 5));
+        }
+    }
 
     @SubscribeEvent
     static void onVillagerTrades(VillagerTradesEvent event) {

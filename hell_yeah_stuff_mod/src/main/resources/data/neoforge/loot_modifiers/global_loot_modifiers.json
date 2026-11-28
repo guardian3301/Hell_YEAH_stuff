@@ -2,6 +2,8 @@
   "replace": false,
   "entries": [
     "hell_yeah_stuff:unknown_syringe_spawner",
-    "hell_yeah_stuff:unknown_syringe_chest_minecart"
+    "hell_yeah_stuff:unknown_syringe_chest_minecart",
+    "hell_yeah_stuff:skeleton_crossbow_bolts",
+    "hell_yeah_stuff:skeleton_crossbow_amethyst"
   ]
 }

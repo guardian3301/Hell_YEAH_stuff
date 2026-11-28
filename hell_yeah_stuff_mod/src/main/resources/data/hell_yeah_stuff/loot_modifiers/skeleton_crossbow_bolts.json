@@ -1,0 +1,38 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:entities/skeleton"
+    },
+    {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "equipment": {
+          "mainhand": {
+            "items": "hell_yeah_stuff:multi_crossbow"
+          }
+        }
+      }
+    },
+    {
+      "condition": "minecraft:inverted",
+      "term": {
+        "condition": "minecraft:entity_properties",
+        "entity": "this",
+        "predicate": {
+          "equipment": {
+            "mainhand": {
+              "items": "hell_yeah_stuff:multi_crossbow",
+              "predicates": {
+                "minecraft:custom_data": "{hys_amethyst_ammo:1b}"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "table": "hell_yeah_stuff:entities/skeleton_crossbow_bolts"
+}

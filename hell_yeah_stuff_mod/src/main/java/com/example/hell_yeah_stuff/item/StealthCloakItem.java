@@ -4,7 +4,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Скрытная накидка — Curios-аксессуар слота «back» (спина, тег
+ * Магическая роба — Curios-аксессуар слота «back» (спина, тег
  * {@code curios:back}). Надевается и отображается только из слота Curios
  * (не броня), поэтому брони не даёт.
  *

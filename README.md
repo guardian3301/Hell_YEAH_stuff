@@ -21,9 +21,12 @@ full of things you probably shouldn't inject.
   drawn with three animated particle variants (glint, shimmer, spark).
 - **Battle syringe** — a sword that draws effects from your own blood and
   injects them into whatever you hit. Shift+right-click empties it into yourself.
-- **Stealth cloak** — back-slot cape (Curios): hold Shift to vanish from other
+- **Magic robe** — back-slot cape (Curios): hold Shift to vanish from other
   players and drop mob aggro. Mobs right next to you still notice, and the
   vanish only shows for players who also run the mod.
+- **Crossbow skeletons** — every fourth naturally spawned skeleton carries the
+  multi crossbow. They fire bolts (or a shotgun spread of amethyst shards) and
+  drop bolts, the odd explosive or grapple bolt, and sometimes the crossbow.
 - **Tactical holster** — belt accessory (Curios) that stows one weapon behind
   a keybind. Crafted from leather, iron and string.
 - **Block magazine** — belt accessory (Curios) that reloads the multi crossbow
@@ -32,9 +35,10 @@ full of things you probably shouldn't inject.
   *Soul Bound* enchantments and the **suspicious syringe**: dungeon loot whose
   contents stay masked as `????? (??:??)` until you use it.
 
-The **crossbow block** is the base ingredient of both crossbows: all iron
-(4 ingots + a tripwire hook), 2 per craft. The **stealth cloak** has no recipe
-and is not sold by any villager — it only drops from the hunters' stash chest.
+The **crossbow block** is the base ingredient of both crossbows and comes off a
+stonecutter: one iron ingot gives 2 blocks. A **bolt** is 3 iron ingots, a stick
+and a feather for 6. The **magic robe** has no recipe — the wandering trader
+sells it as a rare trade, and it also drops from the hunters' stash chest.
 
 ## Requirements
 
@@ -64,9 +68,13 @@ the belt and back accessories need it.
   пыли рисуется тремя анимированными вариантами частиц (блик, мерцание, искра).
 - **Боевой шприц** — меч, который забирает эффекты из вашей крови и вкалывает
   их цели. SHIFT+ПКМ — вколоть содержимое себе.
-- **Скрытная накидка** — плащ в слот спины (Curios): зажатый Shift скрывает
+- **Магическая роба** — плащ в слот спины (Curios): зажатый Shift скрывает
   вас от других игроков и сбрасывает цель мобов. Моб вплотную всё равно
   замечает, а исчезновение увидят только игроки с этим модом.
+- **Скелеты с арбалетами** — каждый четвёртый естественно заспавненный скелет
+  носит мульти-арбалет. Они стреляют болтами (или дробовым веером аметистовых
+  осколков), а после смерти роняют болты, иногда взрывной или цепкий болт,
+  и сам арбалет.
 - **Тактическая кобура** — аксессуар на пояс (Curios), прячет одно оружие по бинду.
   Крафтится из кожи, железа и нити.
 - **Блочный магазин** — аксессуар на пояс (Curios), сам дозаряжает мульти-арбалет.
@@ -76,9 +84,10 @@ the belt and back accessories need it.
   в луте он показывает `????? (??:??)` вместо состава, пока вы его не
   используете.
 
-**Колодка арбалета** — основа обоих арбалетов, целиком из железа
-(4 слитка + крюк), 2 штуки за крафт. У **скрытной накидки** крафта нет,
-и торговцы её не продают: она выпадает только из сундука охотничьего схрона.
+**Колодка арбалета** — основа обоих арбалетов, выпиливается на камнерезе:
+один железный слиток даёт 2 колодки. **Болт** — 3 железных слитка, палка и
+перо на 6 штук. У **магической робы** крафта нет: её продаёт странствующий
+торговец в редких сделках, и она же выпадает из сундука охотничьего схрона.
 
 ## Требования
 

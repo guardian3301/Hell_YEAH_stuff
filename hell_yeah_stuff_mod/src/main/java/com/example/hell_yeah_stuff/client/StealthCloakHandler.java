@@ -24,7 +24,7 @@ import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
 /**
- * Скрытная накидка — рендер.
+ * Магическая роба — рендер.
  *
  * <p>Состояние «призрак» (Shift + накидка в слоте Curios «body») включается
  * клиентским флагом невидимости: сервер о нём не знает, поэтому

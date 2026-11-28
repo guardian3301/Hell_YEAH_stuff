@@ -60,7 +60,10 @@ public final class SkeletonCrossbowSupport {
         ItemStack crossbow = new ItemStack(ModItems.MULTI_CROSSBOW.get());
         MultiCrossbowItem.setAmethystAmmo(crossbow, amethyst);
         mob.setItemSlot(EquipmentSlot.MAINHAND, crossbow);
-        mob.setDropChance(EquipmentSlot.MAINHAND, 0.05F);
+        // Сам арбалет выпадает НЕ из слота экипировки, а из лут-таблицы
+        // (data/hell_yeah_stuff/loot_table/entities/skeleton_crossbow_*.json),
+        // иначе при смерти было бы два арбалета: 5 % со слота + запись из лута.
+        mob.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
     }
 
     /** Бросок шанса аметистового боезапаса (см. skeleton_amethyst_ammo_chance). */
@@ -104,7 +107,7 @@ public final class SkeletonCrossbowSupport {
         try {
             chance = com.example.hell_yeah_stuff.config.CommonConfig.INSTANCE.skeletonMultiCrossbowChance.get();
         } catch (Throwable ignored) {
-            chance = 0.12D;
+            chance = 0.25D;
         }
         return random.nextDouble() < chance;
     }

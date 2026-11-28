@@ -100,7 +100,7 @@ public final class ModItems {
             0.0F,
             0.0F);
 
-    // Скрытная накидка — Curios-аксессуар слота «back»: зажатый Shift делает
+    // Магическая роба — Curios-аксессуар слота «back»: зажатый Shift делает
     // владельца невидимым для остальных и сбрасывает цель мобов.
     public static final DeferredItem<Item> STEALTH_CLOAK = ITEMS.register("stealth_cloak",
             () -> new StealthCloakItem(new Item.Properties().stacksTo(1)));
