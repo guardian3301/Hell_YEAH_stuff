@@ -6,7 +6,6 @@ import com.example.hell_yeah_stuff.registry.ModCriteria;
 import com.example.hell_yeah_stuff.registry.ModDataComponents;
 import com.example.hell_yeah_stuff.registry.ModEnchantmentEffects;
 import com.example.hell_yeah_stuff.registry.ModEntities;
-import com.example.hell_yeah_stuff.registry.ModFeatures;
 import com.example.hell_yeah_stuff.registry.ModItems;
 import com.example.hell_yeah_stuff.registry.ModLootFunctions;
 import com.example.hell_yeah_stuff.registry.ModMobEffects;
@@ -26,7 +25,6 @@ public class HellYeahStuffMod {
         ModItems.ITEMS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);
-        ModFeatures.FEATURES.register(modEventBus);
         ModParticles.PARTICLE_TYPES.register(modEventBus);
         ModMobEffects.MOB_EFFECTS.register(modEventBus);
         ModEnchantmentEffects.ENCHANTMENT_ENTITY_EFFECTS.register(modEventBus);

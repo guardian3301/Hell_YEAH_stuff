@@ -1,6 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_overworld",
-  "features": "hell_yeah_stuff:flooded_geode_pier",
-  "step": "underground_decoration"
-}
