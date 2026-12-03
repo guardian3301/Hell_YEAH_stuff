@@ -48,7 +48,7 @@ sells it as a rare trade, and it also drops from the hunters' stash chest.
 - NeoForge **21.1.x** — any build from **21.1.185** up (verified against 21.1.233 and 21.1.267)
 - Java **21**
 
-[Curios](https://www.curseforge.com/minecraft/mc-mods/curios) is optional — only
+[Curios](https://www.curseforge.com/minecraft/mc-mods/curios) is required — 
 the belt and back accessories need it.
 
 ## RU
@@ -94,13 +94,13 @@ the belt and back accessories need it.
 торговец в редких сделках, и она же выпадает из сундука охотничьего схрона.
 
 ## Требования
-
+- Curious API **1.21.1**
 - Minecraft **1.21.1**
 - NeoForge **21.1.x** — любая сборка начиная с **21.1.185** (проверено на 21.1.233 и 21.1.265)
 - Java **21**
 
-[Curios](https://www.curseforge.com/minecraft/mc-mods/curios) — опционально,
-нужен только для аксессуаров на пояс и спину.
+[Curios](https://www.curseforge.com/minecraft/mc-mods/curios) — Обязтелен,
+нужен для аксессуаров на пояс и спину.
 
 ## Building / Сборка
 
