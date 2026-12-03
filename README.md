@@ -21,6 +21,8 @@ full of things you probably shouldn't inject.
   drawn with three animated particle variants (glint, shimmer, spark).
 - **Battle syringe** — a sword that draws effects from your own blood and
   injects them into whatever you hit. Shift+right-click empties it into yourself.
+- **Malachite Tapanga** — an axe (machete) that builds up charges when hitting enemies 
+  and at 4 charges gives extra damage and healing
 - **Magic robe** — back-slot cape (Curios): hold Shift to vanish from other
   players and drop mob aggro. Mobs right next to you still notice, and the
   vanish only shows for players who also run the mod.
@@ -41,9 +43,9 @@ and a feather for 6. The **magic robe** has no recipe — the wandering trader
 sells it as a rare trade, and it also drops from the hunters' stash chest.
 
 ## Requirements
-
+- Curious API **1.21.1**
 - Minecraft **1.21.1**
-- NeoForge **21.1.x** — any build from **21.1.185** up (verified against 21.1.233 and 21.1.265)
+- NeoForge **21.1.x** — any build from **21.1.185** up (verified against 21.1.233 and 21.1.267)
 - Java **21**
 
 [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) is optional — only
@@ -68,6 +70,8 @@ the belt and back accessories need it.
   пыли рисуется тремя анимированными вариантами частиц (блик, мерцание, искра).
 - **Боевой шприц** — меч, который забирает эффекты из вашей крови и вкалывает
   их цели. SHIFT+ПКМ — вколоть содержимое себе.
+- **Малахитовая тапанга** — топор(мачете), который накапиливает заряды от ударов 
+  по сущностям и на 4 заряде обладает дополнительным уроном и лечением
 - **Магическая роба** — плащ в слот спины (Curios): зажатый Shift скрывает
   вас от других игроков и сбрасывает цель мобов. Моб вплотную всё равно
   замечает, а исчезновение увидят только игроки с этим модом.
