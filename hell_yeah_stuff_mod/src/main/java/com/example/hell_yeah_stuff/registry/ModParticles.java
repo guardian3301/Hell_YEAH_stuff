@@ -16,6 +16,9 @@ public final class ModParticles {
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
             DeferredRegister.create(Registries.PARTICLE_TYPE, HellYeahStuffMod.MODID);
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MALACHITE_GLINT =
+            PARTICLE_TYPES.register("malachite_glint", () -> new SimpleParticleType(false));
+
     /** След рывка при отцеплении крюка-кошки (particle/dash_trail). */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DASH_TRAIL =
             PARTICLE_TYPES.register("dash_trail", () -> new SimpleParticleType(false));

@@ -55,7 +55,7 @@ public final class StealthCloakCuriosRenderer {
     private static StealthCloakModel<LivingEntity> model;
     private static StealthCloakModel<LivingEntity> bareModel;
 
-    /** Регистрация прокси-рендерера в Curios (безопасно без Curios). */
+    /** Регистрация прокси-рендерера в Curios (обязательная зависимость мода). */
     public static void register() {
         try {
             Class<?> registry = Class.forName("top.theillusivec4.curios.api.client.CuriosRendererRegistry");

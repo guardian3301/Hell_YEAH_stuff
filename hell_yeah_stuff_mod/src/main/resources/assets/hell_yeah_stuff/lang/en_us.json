@@ -60,5 +60,8 @@
   "tooltip.hell_yeah_stuff.detail.amethyst_grenades": "Turns amethyst shards into a contact projectile.",
   "tooltip.hell_yeah_stuff.detail.dash": "%s - dash.",
   "tooltip.hell_yeah_stuff.detail.sneaky_strike": "Backstab: ×1 damage from behind (×1.5 while sneaking) plus 0.5 per level, and bleeding for 3/5 seconds by level.",
-  "tooltip.hell_yeah_stuff.detail.stealth_cloak": "Hold SHIFT to vanish completely: body, armor and items turn translucent."
+  "tooltip.hell_yeah_stuff.detail.stealth_cloak": "Hold SHIFT to vanish completely: body, armor and items turn translucent.",
+  "item.hell_yeah_stuff.malachite_tapanga": "Malachite Tapanga",
+  "tooltip.hell_yeah_stuff.tapanga.full": "Your next hit deals %s extra damage and restores %s health.",
+  "tooltip.hell_yeah_stuff.detail.malachite_tapanga": "An axe: it chops wood like any other axe. Land three hits to charge the tapanga - the next hit spends all charges, deals 4 extra damage, and restores 4 health."
 }

@@ -1,7 +1,6 @@
 package com.example.hell_yeah_stuff.client;
 
 import com.example.hell_yeah_stuff.config.HolsterItemConfig;
-import com.example.hell_yeah_stuff.config.HolsterItemConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -65,6 +64,12 @@ public class HolsterRenderLayer extends RenderLayer<AbstractClientPlayer, Player
      */
     private static final float SCALE = 0.9F;
 
+    static ItemDisplayContext handContextFor(AbstractClientPlayer wearer) {
+        Minecraft client = Minecraft.getInstance();
+        return client.getCameraEntity() == wearer && client.options.getCameraType().isFirstPerson()
+                ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : OFFHAND_CONTEXT;
+    }
+
     public HolsterRenderLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
         super(parent);
     }
@@ -75,6 +80,11 @@ public class HolsterRenderLayer extends RenderLayer<AbstractClientPlayer, Player
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         ItemStack holstered = ClientHolsterData.get(player.getUUID());
         if (holstered.isEmpty()) return;
+        // Тапангу рисует свой слой: у неё отдельная текстура кобуры и своя
+        // физика (см. TapangaHolsterLayer). Иначе предмет нарисовался бы дважды.
+        if (holstered.getItem() instanceof com.example.hell_yeah_stuff.item.MalachiteTapangaItem) {
+            return;
+        }
         // При надетой накидке предметы на кобуре не рисуются — в обоих
         // состояниях (обычном и призраке).
         if (StealthCloakHandler.isCloaked(player)) return;
@@ -92,21 +102,26 @@ public class HolsterRenderLayer extends RenderLayer<AbstractClientPlayer, Player
         poseStack.mulPose(Axis.YP.rotationDegrees(pose[3]));
         poseStack.mulPose(Axis.XP.rotationDegrees(pose[4]));
         poseStack.mulPose(Axis.ZP.rotationDegrees(pose[5]));
-        poseStack.scale(SCALE, SCALE, SCALE);
+        ItemDisplayContext context = OFFHAND_CONTEXT;
+        if (HolsterItemConfig.isLargeItem(holstered)) {
+            context = handContextFor(player);
+        } else {
+            poseStack.scale(SCALE, SCALE, SCALE);
+        }
         // Владелец передаётся как сущность, чтобы предикаты моделей
         // (заряд арбалета, натяжение лука) считались по нему, как у предмета в руке.
         // Seed считается так же, как в ItemInHandRenderer#renderItem.
         Minecraft.getInstance().getItemRenderer().renderStatic(
                 player,
                 holstered,
-                OFFHAND_CONTEXT,
+                context,
                 OFFHAND_MIRROR,
                 poseStack,
                 buffer,
                 player.level(),
                 packedLight,
                 OverlayTexture.NO_OVERLAY,
-                player.getId() + OFFHAND_CONTEXT.ordinal());
+                player.getId() + context.ordinal());
         poseStack.popPose();
     }
 }

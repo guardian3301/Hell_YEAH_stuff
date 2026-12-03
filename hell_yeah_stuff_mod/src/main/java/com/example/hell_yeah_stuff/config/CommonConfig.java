@@ -13,6 +13,10 @@ public final class CommonConfig {
     public final ModConfigSpec.DoubleValue skeletonMultiCrossbowChance;
     /** Шанс, что скелет с мульти-арбалетом получит аметистовый боезапас. */
     public final ModConfigSpec.DoubleValue skeletonAmethystAmmoChance;
+    /** Шанс, что разбойник с топором заспавнится с малахитовой тапангой (20 %). */
+    public final ModConfigSpec.DoubleValue tapangaVindicatorChance;
+    /** Шанс выпадения тапанги из убитого разбойника. */
+    public final ModConfigSpec.DoubleValue tapangaDropChance;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -28,5 +32,12 @@ public final class CommonConfig {
                 .defineInRange("skeleton_amethyst_ammo_chance", 0.25, 0.0, 1.0);
         b.pop();
 
+        b.push("malachite_tapanga");
+        tapangaVindicatorChance = b.comment("Chance (0.0-1.0) that an axe-wielding illager (vindicator) spawns with the Malachite Tapanga instead of its iron axe. Rolled once per illager when it spawns; illagers loaded from disk keep the gear they were saved with.")
+                .defineInRange("tapanga_vindicator_chance", 0.2, 0.0, 1.0);
+        tapangaDropChance = b.comment("Drop chance (0.0-1.0) of the Malachite Tapanga from an illager that carries it. 1.0 means it always drops when the illager is killed by a player.")
+                .defineInRange("tapanga_drop_chance", 1.0, 0.0, 1.0);
+        b.pop();
     }
+
 }

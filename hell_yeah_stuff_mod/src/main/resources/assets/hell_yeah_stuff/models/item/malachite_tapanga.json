@@ -1,0 +1,62 @@
+{
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "hell_yeah_stuff:item/malachite_tapanga_inv_0"
+    }
+  },
+  "perspectives": {
+    "none": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "hell_yeah_stuff:item/malachite_tapanga_holster_0"
+      }
+    },
+    "thirdperson_righthand": {
+      "parent": "hell_yeah_stuff:item/template_tapanga_handheld",
+      "textures": {
+        "layer0": "hell_yeah_stuff:item/malachite_tapanga_hand_0"
+      }
+    },
+    "thirdperson_lefthand": {
+      "parent": "hell_yeah_stuff:item/template_tapanga_handheld",
+      "textures": {
+        "layer0": "hell_yeah_stuff:item/malachite_tapanga_hand_0"
+      }
+    },
+    "firstperson_righthand": {
+      "parent": "hell_yeah_stuff:item/template_tapanga_handheld",
+      "textures": {
+        "layer0": "hell_yeah_stuff:item/malachite_tapanga_hand_0"
+      }
+    },
+    "firstperson_lefthand": {
+      "parent": "hell_yeah_stuff:item/template_tapanga_handheld",
+      "textures": {
+        "layer0": "hell_yeah_stuff:item/malachite_tapanga_hand_0"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "hell_yeah_stuff:charge": 1
+      },
+      "model": "hell_yeah_stuff:item/malachite_tapanga_charge_1"
+    },
+    {
+      "predicate": {
+        "hell_yeah_stuff:charge": 2
+      },
+      "model": "hell_yeah_stuff:item/malachite_tapanga_charge_2"
+    },
+    {
+      "predicate": {
+        "hell_yeah_stuff:charge": 3
+      },
+      "model": "hell_yeah_stuff:item/malachite_tapanga_charge_3"
+    }
+  ]
+}

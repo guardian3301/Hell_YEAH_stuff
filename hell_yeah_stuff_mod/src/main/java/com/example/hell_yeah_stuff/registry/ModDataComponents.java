@@ -40,5 +40,20 @@ public final class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.BOOL)
                     .build());
 
+    /**
+     * Заряды малахитовой тапанги: 0–3. Растут на каждый удар, на третьем
+     * уровне удар лечит владельца и бьёт сильнее (см.
+     * {@link com.example.hell_yeah_stuff.item.MalachiteTapangaItem}).
+     *
+     * <p>Компонент синхронизируется на клиент: по нему выбирается текстура
+     * стадии во всех трёх рендерах — в руке, в инвентаре и в кобуре
+     * (предикат {@code hell_yeah_stuff:charge} моделей предмета).
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TAPANGA_CHARGE =
+            DATA_COMPONENTS.register("tapanga_charge", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+                    .build());
+
     private ModDataComponents() {}
 }

@@ -8,6 +8,7 @@ import com.example.hell_yeah_stuff.item.BoltItem;
 import com.example.hell_yeah_stuff.item.ExplosiveBoltItem;
 import com.example.hell_yeah_stuff.item.GrappleBoltItem;
 import com.example.hell_yeah_stuff.item.IronDartItem;
+import com.example.hell_yeah_stuff.item.MalachiteTapangaItem;
 import com.example.hell_yeah_stuff.item.MultiCrossbowItem;
 import com.example.hell_yeah_stuff.item.RailCrossbowItem;
 import com.example.hell_yeah_stuff.item.SyringeDartItem;
@@ -74,6 +75,16 @@ public final class ModItems {
      */
     public static final DeferredItem<Item> BATTLE_SYRINGE = ITEMS.register("battle_syringe",
             () -> new BattleSyringeItem(BattleSyringeItem.createProperties()));
+
+    /**
+     * Малахитовая тапанга — топор на 1312 использований: урон 6, скорость атаки 1.6.
+     * Каждый удар добавляет заряд (0–3); на третьем удар лечит владельца на
+     * 4 единицы и бьёт на 4 сильнее (см. {@link MalachiteTapangaItem}).
+     * Рубит дерево как обычный топор. Выпадает из разбойников с топором.
+     */
+    public static final DeferredItem<Item> MALACHITE_TAPANGA = ITEMS.register("malachite_tapanga",
+            () -> new MalachiteTapangaItem(MalachiteTapangaItem.createProperties()));
+
 
     // Блочный магазин — Curios-аксессуар слота «belt»: мульти-арбалет дозаряжается сам.
     public static final DeferredItem<Item> BLOCK_MAGAZINE = ITEMS.register("block_magazine",

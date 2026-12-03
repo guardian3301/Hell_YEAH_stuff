@@ -1,6 +1,7 @@
 package com.example.hell_yeah_stuff.client;
 
 import com.example.hell_yeah_stuff.HellYeahStuffMod;
+import com.example.hell_yeah_stuff.item.MalachiteTapangaItem;
 import com.example.hell_yeah_stuff.item.RailCrossbowItem;
 import com.example.hell_yeah_stuff.item.SyringeEffects;
 import com.example.hell_yeah_stuff.registry.ModEnchantments;
@@ -99,6 +100,12 @@ public final class ClientSetup {
             ItemProperties.register(ModItems.SYRINGE_DART.get(),
                     ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "fill"),
                     (stack, level, entity, seed) -> SyringeEffects.isCharged(stack) ? 0.75F : 0.0F);
+            // Заряд малахитовой тапанги: 0–3. Пороги в модели предмета
+            // (malachite_tapanga.json) выбирают текстуру стадии во всех трёх
+            // рендерах — в руке, в инвентаре и в кобуре.
+            ItemProperties.register(ModItems.MALACHITE_TAPANGA.get(),
+                    ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID, "charge"),
+                    (stack, level, entity, seed) -> MalachiteTapangaItem.charge(stack));
         });
     }
 
@@ -116,6 +123,9 @@ public final class ClientSetup {
         for (var skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer playerRenderer) {
                 playerRenderer.addLayer(new HolsterRenderLayer(playerRenderer));
+                // Малахитовая тапанга в кобуре: своя текстура и физика «как у
+                // плаща, но тяжелее» (см. TapangaHolsterLayer).
+                playerRenderer.addLayer(new TapangaHolsterLayer(playerRenderer));
                 // Надетая кобура — как броня, но на своём удалении от тела.
                 playerRenderer.addLayer(new HolsterArmorLayer(playerRenderer, event.getEntityModels()));
                 // Броня в призраке накидки: полупрозрачный рендер.
@@ -136,7 +146,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(StealthCloakModel.LAYER_BARE, StealthCloakModel::createBareLayer);
     }
 
-    /** Регистрация рендерера накидки в Curios (только если Curios установлен). */
+    /** Регистрация рендерера накидки в Curios (обязательная зависимость мода). */
     @SubscribeEvent
     static void onClientSetupCurios(FMLClientSetupEvent event) {
         event.enqueueWork(StealthCloakCuriosRenderer::register);
@@ -164,6 +174,8 @@ public final class ClientSetup {
     static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.DASH_TRAIL.get(), sprites -> new DashTrailParticle.Provider(sprites));
         // Три вида аметистовой пыли, у каждого свой JSON и своя анимация.
+        event.registerSpriteSet(ModParticles.MALACHITE_GLINT.get(),
+                sprites -> new AmethystDustParticle.Provider(sprites, AmethystDustParticle.Variant.GLINT));
         event.registerSpriteSet(ModParticles.AMETHYST_DUST_GLINT.get(),
                 sprites -> new AmethystDustParticle.Provider(sprites, AmethystDustParticle.Variant.GLINT));
         event.registerSpriteSet(ModParticles.AMETHYST_DUST_SHIMMER.get(),
@@ -175,6 +187,9 @@ public final class ClientSetup {
     @SubscribeEvent
     static void onRegisterItemDecorations(RegisterItemDecorationsEvent event) {
         event.register(ModItems.MULTI_CROSSBOW.get(), new MagazineBarDecorator());
+        event.register(ModItems.MALACHITE_TAPANGA.get(), (graphics, font, stack, x, y) ->
+                SlotChargeBar.draw(graphics, x, y, stack.isBarVisible(), MalachiteTapangaItem.charge(stack),
+                        MalachiteTapangaItem.MAX_CHARGE, 0xFF40E0D0));
     }
 
     @SubscribeEvent

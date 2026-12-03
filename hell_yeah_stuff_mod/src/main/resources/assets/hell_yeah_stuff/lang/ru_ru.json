@@ -60,5 +60,8 @@
   "tooltip.hell_yeah_stuff.detail.amethyst_grenades": "Преобразует аметистовые осколки в контактный снаряд.",
   "tooltip.hell_yeah_stuff.detail.dash": "%s - рывок.",
   "tooltip.hell_yeah_stuff.detail.sneaky_strike": "Удар в спину: ×1 к урону (в приседе ×1.5) плюс 0.5 за уровень, и кровотечение на 3/5 секунд по уровню.",
-  "tooltip.hell_yeah_stuff.detail.stealth_cloak": "Зажмите SHIFT — полное исчезновение: тело, броня и предметы становятся полупрозрачными."
+  "tooltip.hell_yeah_stuff.detail.stealth_cloak": "Зажмите SHIFT — полное исчезновение: тело, броня и предметы становятся полупрозрачными.",
+  "item.hell_yeah_stuff.malachite_tapanga": "Малахитовая тапанга",
+  "tooltip.hell_yeah_stuff.tapanga.full": "Следующее попадание нанесёт на %s больше урона и восстановит %s здоровья.",
+  "tooltip.hell_yeah_stuff.detail.malachite_tapanga": "Топор: рубит дерево как обычный топор. Три попадания заряжают тапангу. Следующее попадание расходует все заряды, наносит на 4 больше урона и восстанавливает 4 здоровья."
 }

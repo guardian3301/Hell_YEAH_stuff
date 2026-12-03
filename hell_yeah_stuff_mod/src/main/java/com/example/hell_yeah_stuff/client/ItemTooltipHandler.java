@@ -66,6 +66,9 @@ public final class ItemTooltipHandler {
         if (stack.is(ModItems.STEALTH_CLOAK.get())) {
             details.add(ShiftTooltip.detail(DETAIL + "stealth_cloak"));
         }
+        if (stack.is(ModItems.MALACHITE_TAPANGA.get())) {
+            details.add(ShiftTooltip.detail(DETAIL + "malachite_tapanga"));
+        }
     }
 
     /** Подробности зачарований мода — только у предметов, на которых они есть. */
