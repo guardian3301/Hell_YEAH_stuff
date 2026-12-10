@@ -61,6 +61,8 @@ public class GrappleBoltEntity extends AbstractArrow {
     /** Длина троса; синхронизируется, т.к. физика считается на клиенте. */
     private static final EntityDataAccessor<Float> ROPE_LENGTH =
             SynchedEntityData.defineId(GrappleBoltEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> SPRING_LEVEL =
+            SynchedEntityData.defineId(GrappleBoltEntity.class, EntityDataSerializers.INT);
     /** Рука с тросом = ПРОТИВОПОЛОЖНАЯ той, в которой был арбалет при
      *  выстреле. true = левая. Синхронизируется: нужна рендеру верёвки и
      *  повороту руки модели (GrappleArmAnimator) на клиентах всех игроков. */
@@ -88,27 +90,11 @@ public class GrappleBoltEntity extends AbstractArrow {
     public static final double MAX_ROPE_LENGTH = 24.0D;
     /** Минимальная длина троса при зацепе в упор. */
     private static final double MIN_ROPE_LENGTH = 1.5D;
-    /** Жёсткость «пружины», возвращающей игрока на длину троса. */
-    private static final double ROPE_SPRING = 0.25D;
-    /** Макс. пружинная поправка скорости за тик. */
-    private static final double ROPE_SPRING_MAX = 0.35D;
     /** Сила притягивания к якорю (болту) — направлена строго на болт. */
     private static final double PULL_FORCE = 0.08D;
-    /** Сила раскачивания клавишами движения (блоков/тик²). */
-    private static final double SWING_INPUT_FORCE = 0.035D;
-    /** Доля длины троса, до которой игрока подтягивает (как в Dying Light 2):
-     *  притягивание останавливается на 2/3 исходной длины верёвки. */
-    private static final double PULL_STOP_FRACTION = 2.0D / 3.0D;
     /** Подтягивание работает, только если якорь минимум на столько
      *  блоков ВЫШЕ ног игрока (нельзя тянуться к болту под собой). */
     private static final double PULL_MIN_ANCHOR_ABOVE = 1.0D;
-    /** Компенсация воздушного трения при качании на натянутом тросе:
-     *  Minecraft каждый тик гасит горизонтальную скорость игрока (~x0.91),
-     *  из-за чего маятник быстро затухает. Умножаем касательную скорость
-     *  на этот коэффициент — качание сохраняет импульс и ощущается инертным. */
-    private static final double SWING_INERTIA = 1.06D;
-    /** Макс. скорость (блоков/тик), до которой работает компенсация инерции. */
-    private static final double SWING_MAX_SPEED = 1.6D;
     /** Сила рывка при отцеплении (в направлении взгляда). */
     private static final double DETACH_DASH = 0.85D;
     /** Минимальная вертикальная добавка рывка (подброс). */
@@ -195,6 +181,8 @@ public class GrappleBoltEntity extends AbstractArrow {
         }
         this.entityData.set(ROPE_ARM_LEFT, crossbowArm == HumanoidArm.RIGHT);
         this.loyalty = weapon != null ? ModEnchantments.level(weapon, Enchantments.LOYALTY) : 0;
+        this.entityData.set(SPRING_LEVEL, weapon != null
+                ? Mth.clamp(ModEnchantments.level(weapon, ModEnchantments.SPRING), 0, 2) : 0);
     }
 
     public GrappleBoltEntity(Level level, double x, double y, double z, ItemStack stack) {
@@ -212,6 +200,7 @@ public class GrappleBoltEntity extends AbstractArrow {
         super.defineSynchedData(builder);
         builder.define(ANCHORED, false);
         builder.define(ROPE_LENGTH, (float) MAX_ROPE_LENGTH);
+        builder.define(SPRING_LEVEL, 0);
         // Типичный случай: арбалет в главной (правой) руке -> трос в левой.
         builder.define(ROPE_ARM_LEFT, true);
     }
@@ -533,9 +522,6 @@ public class GrappleBoltEntity extends AbstractArrow {
      * + натянутый трос как ограничитель максимальной длины.
      */
     private void swingPhysics(LivingEntity living) {
-        if (this.clientRopeLength < 0.0D) {
-            this.clientRopeLength = this.getRopeLength();
-        }
         // Якорь — СТРОГО в мировых координатах (для Sable-структур позиция
         // болта проецируется из плота позой саб-левела: маятник следует
         // за судном). null — клиент ещё не прогрузил саб-левел, тик физики
@@ -554,16 +540,23 @@ public class GrappleBoltEntity extends AbstractArrow {
             return;
         }
 
+        if (this.clientRopeLength < 0.0D) {
+            // The player may have moved since the server recorded the attachment.
+            this.clientRopeLength = Math.max(this.getRopeLength(), dist);
+        }
+
         // Порог притягивания считается от ИСХОДНОЙ длины троса.
-        double pullStop = Math.max(MIN_ROPE_LENGTH, this.getRopeLength() * PULL_STOP_FRACTION);
+        double pullStop = Math.max(MIN_ROPE_LENGTH, this.getRopeLength()
+                * (1.0D - GrappleSwingPhysics.pullFraction(this.entityData.get(SPRING_LEVEL))));
 
         // Подтягивание разрешено, только если якорь минимум на
         // PULL_MIN_ANCHOR_ABOVE выше ног игрока (болт над горизонтом).
         boolean anchorAbove = anchor.y >= living.getY() + PULL_MIN_ANCHOR_ABOVE;
+        boolean spring = this.entityData.get(SPRING_LEVEL) > 0;
 
-        // Игрок подтянут на 1/3 троса (осталось 2/3) — подтяг завершён, радиус
+        // Игрок достиг длины, заданной зачарованием — подтяг завершён, радиус
         // фиксируется, дальше только маятник на постоянной длине.
-        if (!this.pullDone && dist <= pullStop + 0.1D) {
+        if (spring && !this.pullDone && dist <= pullStop + 0.1D) {
             this.pullDone = true;
             this.clientRopeLength = pullStop;
         }
@@ -573,7 +566,7 @@ public class GrappleBoltEntity extends AbstractArrow {
         // Работает только ПОКА идёт подтягивание: после его завершения
         // (pullDone) длина троса больше не меняется — иначе взлёт
         // по дуге маятника укорачивал бы радиус и качание затухало.
-        if (!this.pullDone && anchorAbove && dist < this.clientRopeLength) {
+        if (spring && !this.pullDone && anchorAbove && dist < this.clientRopeLength) {
             this.clientRopeLength = Math.max(pullStop, dist);
         }
         double ropeLength = this.clientRopeLength;
@@ -581,93 +574,29 @@ public class GrappleBoltEntity extends AbstractArrow {
         Vec3 vel = living.getDeltaMovement();
         boolean changed = false;
 
-        // Раскачивание: WASD в воздухе подталкивает игрока
-        // (xxa/zza — ввод движения локального игрока, как в Entity#getInputVector).
-        // Толчок проецируется на СФЕРУ вокруг якоря: радиальная составляющая
-        // (вдоль троса) убирается, остаётся касательная — игрок раскачивается
-        // по дуге вокруг точки хвата, а не просто ползёт по горизонтали.
-        if (!living.onGround()) {
-            Vec3 input = new Vec3(living.xxa, 0.0D, living.zza);
-            if (input.lengthSqr() > 1.0E-4D && dist > 1.0E-3D) {
-                Vec3 push = input.normalize()
-                        .yRot(-living.getYRot() * ((float) Math.PI / 180.0F))
-                        .scale(SWING_INPUT_FORCE);
-
-                // Проекция на касательную плоскость к сфере радиуса dist:
-                // push_tangent = push - n * (push · n), где n — направление на якорь.
-                Vec3 n = toAnchor.scale(1.0D / dist);
-                Vec3 tangent = push.subtract(n.scale(push.dot(n)));
-
-                // Сохраняем силу толчка: после проекции длина уменьшается,
-                // возвращаем её к исходной, чтобы качание не слабело у «полюсов».
-                double tlen = tangent.length();
-                if (tlen > 1.0E-4D) {
-                    tangent = tangent.scale(SWING_INPUT_FORCE / tlen);
-                    vel = vel.add(tangent);
-                    changed = true;
-                }
-            }
-        }
-
         // Притягивание к болту: сила направлена ВДОЛЬ вектора «игрок → болт»,
         // то есть строго на якорь, независимо от того, куда смотрит игрок.
-        // Подтягивает на 1/3 исходной длины верёвки (стиль Dying Light 2):
+        // Укорачивает исходную длину на 17.5% / 35% по уровню «Пружины»:
         // длинный трос — долгий полёт к точке, короткий — быстрый подтяг.
         // Работает ТОЛЬКО если якорь минимум на 1 блок выше ног игрока:
         // к болту ниже горизонта не тянет (можно лишь качаться на тросе),
         // и ТОЛЬКО до завершения подтяга (pullDone): после — чистый маятник,
         // при качании игрока больше не тянет обратно вверх по радиусу.
-        if (!this.pullDone && anchorAbove && dist > pullStop) {
+        if (spring && !this.pullDone && anchorAbove && dist > pullStop) {
             Vec3 pull = toAnchor.scale(1.0D / dist).scale(PULL_FORCE);
             vel = vel.add(pull);
             living.fallDistance = 0.0F;
             changed = true;
         }
 
-        // Натянутый трос: висим ровно на дистанции выстрела.
-        // Ограничение считается по ПРЕДСКАЗАННОЙ позиции следующего тика
-        // (body + vel): скорость корректируется ДО пересечения сферы,
-        // а не после. Без этого игрок каждый тик прыгал через границу
-        // «свободный полёт / жёсткая коррекция» — дуга разбивалась
-        // на ступенчатые отрезки.
-        if (!(living.onGround() && dist < ropeLength + 1.0D)) {
-            Vec3 nextToAnchor = anchor.subtract(body.add(vel));
-            double nextDist = nextToAnchor.length();
-
-            if (nextDist > ropeLength && nextDist > 1.0E-3D) {
-                Vec3 n = nextToAnchor.scale(1.0D / nextDist); // к якорю
-
-                // 1) Скорость ОТ якоря гасится, касательная (качание) остаётся.
-                double radial = vel.dot(n);
-                if (radial < 0.0D) {
-                    vel = vel.subtract(n.scale(radial));
-                }
-
-                // 2) Инерция: компенсируем воздушное трение Minecraft —
-                // касательная (маятниковая) составляющая скорости усиливается,
-                // чтобы размах не затухал за пару качей. Работает только
-                // в воздухе на натянутом тросе и до разумного лимита скорости.
-                if (!living.onGround()) {
-                    Vec3 radialPart = n.scale(vel.dot(n));
-                    Vec3 tangentPart = vel.subtract(radialPart);
-                    double speed = tangentPart.length();
-                    if (speed > 0.05D && speed < SWING_MAX_SPEED) {
-                        vel = radialPart.add(tangentPart.scale(SWING_INERTIA));
-                    }
-                }
-
-                // 3) Пружина плавно возвращает на длину троса (без телепорта).
-                double stretch = nextDist - ropeLength;
-                vel = vel.add(n.scale(Math.min(stretch * ROPE_SPRING, ROPE_SPRING_MAX)));
-
-                living.fallDistance = 0.0F;
-                changed = true;
-            }
+        if (!living.onGround()) {
+            Vec3 input = new Vec3(living.xxa, 0.0D, living.zza)
+                    .yRot(-living.getYRot() * ((float) Math.PI / 180.0F));
+            vel = GrappleSwingPhysics.velocity(body.subtract(anchor), vel, input, ropeLength);
+            living.fallDistance = 0.0F;
+            changed = true;
         }
-
-        if (changed) {
-            living.setDeltaMovement(vel);
-        }
+        if (changed) living.setDeltaMovement(vel);
     }
 
     // ------------------------------------------------------------------
@@ -680,6 +609,7 @@ public class GrappleBoltEntity extends AbstractArrow {
         tag.putBoolean("Anchored", this.isAnchored());
         tag.putDouble("RopeLength", this.getRopeLength());
         tag.putBoolean("RopeArmLeft", this.entityData.get(ROPE_ARM_LEFT));
+        tag.putInt("HysSpringLevel", this.entityData.get(SPRING_LEVEL));
         tag.putInt("HysLoyalty", this.loyalty);
         tag.putBoolean("HysReturning", this.returning);
     }
@@ -694,6 +624,7 @@ public class GrappleBoltEntity extends AbstractArrow {
         if (tag.contains("RopeArmLeft")) {
             this.entityData.set(ROPE_ARM_LEFT, tag.getBoolean("RopeArmLeft"));
         }
+        this.entityData.set(SPRING_LEVEL, Mth.clamp(tag.getInt("HysSpringLevel"), 0, 2));
         this.loyalty = tag.getInt("HysLoyalty");
         this.returning = tag.getBoolean("HysReturning");
     }

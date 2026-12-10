@@ -125,3 +125,20 @@ tasks.withType(JavaCompile).configureEach {
 tasks.withType(Test).configureEach {
     enabled = false
 }
+
+// Standalone regression checks also need the Minecraft classes supplied by ModDev.
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+
+['coniferBiomeCheck': 'worldgen.ConiferBiomeCheckTest',
+ 'grappleSwingCheck': 'entity.GrappleSwingPhysicsTest'].each { taskName, checkClass ->
+    tasks.register(taskName, JavaExec) {
+        dependsOn tasks.named('testClasses')
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = "com.example.hell_yeah_stuff.${checkClass}"
+        javaLauncher = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+    tasks.named('check') { dependsOn tasks.named(taskName) }
+}

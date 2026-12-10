@@ -64,5 +64,6 @@
   "item.hell_yeah_stuff.malachite_tapanga": "Малахитовая тапанга",
   "tooltip.hell_yeah_stuff.tapanga.full": "Следующее попадание нанесёт на %s больше урона и восстановит %s здоровья.",
   "tooltip.hell_yeah_stuff.detail.malachite_tapanga": "Топор: рубит дерево как обычный топор. Три попадания заряжают тапангу. Следующее попадание расходует все заряды, наносит на 4 больше урона и восстанавливает 4 здоровья.",
-  "biome.hell_yeah_stuff.coniferous_forest": "Хвойный лес"
+  "biome.hell_yeah_stuff.coniferous_forest": "Хвойный лес",
+  "enchantment.hell_yeah_stuff.spring": "Сматывающая катушка"
 }
