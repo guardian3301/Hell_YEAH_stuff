@@ -21,8 +21,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 public final class ConiferTreeFeature extends Feature<NoneFeatureConfiguration> {
     private static final DiamondSquareRegionCache FIELD = new DiamondSquareRegionCache();
     private static final Block[] TEMPLATE_BLOCKS = {
-            Blocks.SPRUCE_LOG, Blocks.DARK_OAK_WOOD, Blocks.SPRUCE_LEAVES
+            Blocks.SPRUCE_LOG, Blocks.DARK_OAK_WOOD, Blocks.SPRUCE_LEAVES,
+            Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_FENCE, Blocks.SPRUCE_SLAB
     };
+    private static final int PLATFORM_RARITY = 1000;
 
     public ConiferTreeFeature() {
         super(NoneFeatureConfiguration.CODEC);
@@ -45,6 +47,14 @@ public final class ConiferTreeFeature extends Feature<NoneFeatureConfiguration> 
         boolean large = ConiferBiomeCheck.isLarge(field, biomes, pos);
         int variant = context.random().nextInt(large ? 6 : 8) + 1;
         String templatePath = "spruce/" + (large ? "large/" : "small/") + variant;
+        if (large) {
+            int special = context.random().nextInt(PLATFORM_RARITY);
+            if (special == 0) {
+                templatePath = "spruce/branch_platform/" + (context.random().nextInt(2) + 1);
+            } else if (special <= 200) {
+                templatePath = "spruce/branch/" + (context.random().nextInt(2) + 1);
+            }
+        }
         var id = ResourceLocation.fromNamespaceAndPath(HellYeahStuffMod.MODID,
                 templatePath);
         var optional = level.getLevel().getStructureManager().get(id);
