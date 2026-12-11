@@ -5,8 +5,8 @@
   "minVersion": "0.8",
   "mixins": [
     "AbstractSkeletonMixin",
-    "OverworldBiomeBuilderMixin",
-    "SurfaceRuleDataMixin"
+    "MultiNoiseBiomeSourceParameterListMixin",
+    "SurfaceBiomeConditionMixin"
   ],
   "client": [
     "client.PlayerModelMixin",
