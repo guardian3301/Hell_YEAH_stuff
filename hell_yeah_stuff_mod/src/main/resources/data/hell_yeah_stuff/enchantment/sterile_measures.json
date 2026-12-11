@@ -1,0 +1,10 @@
+{
+  "anvil_cost": 4,
+  "description": { "translate": "enchantment.hell_yeah_stuff.sterile_measures" },
+  "max_cost": { "base": 65, "per_level_above_first": 0 },
+  "max_level": 1,
+  "min_cost": { "base": 15, "per_level_above_first": 0 },
+  "slots": ["mainhand", "offhand"],
+  "supported_items": "hell_yeah_stuff:battle_syringe",
+  "weight": 2
+}

@@ -1,6 +1,7 @@
 package com.example.hell_yeah_stuff.item;
 
 import com.example.hell_yeah_stuff.registry.ModCriteria;
+import com.example.hell_yeah_stuff.registry.ModEnchantments;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -135,7 +136,7 @@ public class BattleSyringeItem extends SwordItem {
             return InteractionResultHolder.fail(stack);
         }
         if (!level.isClientSide) {
-            if (!filling) {
+            if (!filling && ModEnchantments.level(stack, ModEnchantments.STERILE_MEASURES) == 0) {
                 // Укол: 1 сердце. Магия — игла проходит сквозь броню.
                 player.hurt(level.damageSources().magic(), SELF_DAMAGE);
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),

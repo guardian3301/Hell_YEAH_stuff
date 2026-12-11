@@ -73,6 +73,9 @@ public final class ItemTooltipHandler {
 
     /** Подробности зачарований мода — только у предметов, на которых они есть. */
     private static void appendEnchantmentDetails(ItemStack stack, List<Component> details) {
+        if (ModEnchantments.level(stack, ModEnchantments.STERILE_MEASURES) > 0) {
+            details.add(ShiftTooltip.detail(DETAIL + "sterile_measures"));
+        }
         if (ModEnchantments.level(stack, ModEnchantments.AMETHYST_CONDENSER) > 0) {
             details.add(ShiftTooltip.detail(DETAIL + "amethyst_condenser"));
         }
