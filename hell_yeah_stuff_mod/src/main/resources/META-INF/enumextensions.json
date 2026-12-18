@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "HELL_YEAH_STUFF_HOOK_SLIDE",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/example/hell_yeah_stuff/client/HookArmPose",
+        "field": "SLIDE"
+      }
+    }
+  ]
+}

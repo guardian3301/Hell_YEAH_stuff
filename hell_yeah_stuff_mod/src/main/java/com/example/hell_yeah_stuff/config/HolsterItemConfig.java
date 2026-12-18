@@ -16,11 +16,11 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import org.slf4j.Logger;
 
 import java.io.IOException;
-import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -38,17 +38,20 @@ import java.util.Map;
  * <ul>
  *   <li>{@code categories} — поза категории: {@code x}/{@code y}/{@code z} +
  *       {@code yaw}/{@code pitch}/{@code roll} одним объектом. Категории:
- *       {@code crossbow} / {@code sword} / {@code tool} / {@code default};
+ *       {@code crossbow} / {@code sword} / {@code large_items} / {@code tool} / {@code default};
  *       {@code default} — общий запасной вариант. Отсутствующее поле
  *       наследуется от встроенного значения;</li>
  *   <li>{@code item_presets} — поза по id предмета; перекрывает категорию,
  *       отсутствующие поля берутся из категории;</li>
- *   <li>{@code allowed_items} — дополнение к встроенному белому списку:
- *       объект {@code id → категория}; предмет получает позу этой категории,
- *       значение {@code none} запрещает предмет. Встроенно разрешены мечи,
- *       инструменты, луки, арбалеты, трезубец, булава плюс тег
- *       {@code hell_yeah_stuff:holsterable}.</li>
+ *   <li>{@code allowed_items} — <b>только legacy</b> (файлы старше
+ *       {@link #FORMAT_VERSION}): объект {@code id → категория}, значение
+ *       {@code none} запрещает предмет. При апгрейде значения переносятся в
+ *       {@code item_presets}, а секция из файла удаляется.</li>
  * </ul>
+ *
+ * <p>Без записи в {@code item_presets} разрешение берётся из встроенного
+ * списка: мечи, инструменты, луки, арбалеты, трезубец, булава плюс тег
+ * {@code hell_yeah_stuff:holsterable}.
  *
  * <p>Ключи предметов — полный id реестра ({@code minecraft:diamond_sword});
  * id без пространства имён ({@code spyglass}) дополняется до
@@ -61,16 +64,19 @@ public final class HolsterItemConfig {
     private static final Path FILE = FMLPaths.CONFIGDIR.get()
             .resolve("hell_yeah_stuff/holster_items.json");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    /** Значение категории в allowed_items, запрещающее предмет. */
+    /** Legacy-значение категории в {@code allowed_items}, запрещающее предмет. */
     private static final String DENIED = "none";
+    private static final int FORMAT_VERSION = 3;
+    private static final String LARGE_ITEMS = "large_items";
+    /** Порядок категорий в шаблоне конфига. */
+    private static final String[] CATEGORY_ORDER =
+            {"crossbow", "sword", "tool", "default", LARGE_ITEMS};
 
     private static volatile boolean loaded;
     /** Позы {x,y,z,yaw,pitch,roll} по категориям; отсутствующие поля = NaN. */
     private static volatile Map<String, float[]> categories = Map.of();
-    /** Позы по id предмета; перекрывают категорию. */
-    private static volatile Map<String, float[]> itemPoses = Map.of();
-    /** id → категория (дополнение к встроенному списку) или {@code none}. */
-    private static volatile Map<String, String> allowed = Map.of();
+    private record ItemPreset(Boolean allowed, String category, float[] pose) {}
+    private static volatile Map<String, ItemPreset> items = Map.of();
 
     /**
      * Итоговая поза предмета {@code {x, y, z, yaw, pitch, roll}} в осях тела
@@ -81,7 +87,8 @@ public final class HolsterItemConfig {
         String category = categoryFor(stack);
         float[] pose = builtinPose(category);
         overlay(pose, categories.get(category));
-        overlay(pose, itemPoses.get(id(stack)));
+        ItemPreset preset = items.get(id(stack));
+        if (preset != null) overlay(pose, preset.pose());
         return pose;
     }
 
@@ -97,45 +104,34 @@ public final class HolsterItemConfig {
         }
     }
 
-    /** Встроенная поза категории: общая позиция и поворот по классу предмета. */
+    /**
+     * Встроенная поза категории — ровно те же значения, что попадают в шаблон
+     * конфига, чтобы правка шаблона и запасные значения не расходились.
+     * Порядок элементов: {@code x, y, z, yaw, pitch, roll}.
+     */
     private static float[] builtinPose(String category) {
-        float yaw;
-        float pitch;
-        float roll;
-        switch (category) {
-            case "crossbow" -> {
-                yaw = 180.0F;
-                pitch = 60.0F;
-                roll = -90.0F;
-            }
-            case "sword" -> {
-                yaw = -90.0F;
-                pitch = 90.0F;
-                roll = -90.0F;
-            }
-            case "tool" -> {
-                yaw = 90.0F;
-                pitch = 90.0F;
-                roll = -90.0F;
-            }
-            default -> {
-                yaw = -90.0F;
-                pitch = 90.0F;
-                roll = -90.0F;
-            }
-        }
-        return new float[] {-0.27F, 0.75F, 0.13F, yaw, pitch, roll};
+        return switch (category) {
+            case "crossbow" -> new float[] {-0.27F, 0.75F, 0.13F, 180.0F, 60.0F, -90.0F};
+            case "sword" -> new float[] {-0.27F, 0.75F, -0.13F, 0.0F, 70.0F, 0.0F};
+            case LARGE_ITEMS -> new float[] {-0.19F, 0.60F, 0.19F, 0.0F, 0.0F, -45.0F};
+            // tool и default: рукоять вверх, лезвие назад, за спину.
+            default -> new float[] {-0.27F, 0.75F, 0.13F, 180.0F, 90.0F, 0.0F};
+        };
     }
 
-    /** Категория предмета: привязка из {@code allowed_items} или класс предмета. */
+    /** Категория предмета: {@code category} из {@code item_presets} или класс предмета. */
     public static String categoryFor(ItemStack stack) {
         ensureLoaded();
-        String bound = allowed.get(id(stack));
-        return bound != null && !DENIED.equals(bound)
-                ? bound : defaultCategory(stack.getItem());
+        ItemPreset preset = items.get(id(stack));
+        return preset != null && preset.category() != null
+                ? preset.category() : defaultCategory(stack.getItem());
     }
 
-    /** Категория предмета по классу: crossbow / sword / tool / default. */
+    public static boolean isLargeItem(ItemStack stack) {
+        return LARGE_ITEMS.equals(categoryFor(stack));
+    }
+
+    /** Категория по умолчанию для предмета без явной привязки в конфиге. */
     private static String defaultCategory(net.minecraft.world.item.Item item) {
         return item instanceof net.minecraft.world.item.CrossbowItem ? "crossbow"
                 : item instanceof net.minecraft.world.item.SwordItem ? "sword"
@@ -149,26 +145,84 @@ public final class HolsterItemConfig {
      */
     public static boolean isAllowed(ItemStack stack) {
         ensureLoaded();
-        String binding = allowed.get(id(stack));
-        if (binding != null) {
-            return !DENIED.equals(binding);
+        ItemPreset preset = items.get(id(stack));
+        if (preset != null && preset.allowed() != null) {
+            return preset.allowed();
         }
         return defaultAllowed(stack.getItem());
     }
 
     /** Читает JSON; если файла нет — создаёт с шаблоном. */
-    public static void load() {
+    public static synchronized void load() {
         loaded = true;
-        if (!Files.exists(FILE)) {
-            writeTemplate();
-            return;
-        }
-        try (Reader reader = Files.newBufferedReader(FILE, StandardCharsets.UTF_8)) {
-            JsonObject json = GSON.fromJson(reader, JsonObject.class);
+        try {
+            if (!Files.exists(FILE)) {
+                writeTemplate();
+            }
+            JsonObject json = GSON.fromJson(
+                    sanitize(Files.readString(FILE, StandardCharsets.UTF_8)), JsonObject.class);
+            if (json == null) {
+                // Пустой файл: Gson возвращает null вместо исключения.
+                LOGGER.error("Holster item config {} is empty; using built-in values", FILE);
+                return;
+            }
+            boolean upgraded = !json.has("format_version") || json.get("format_version").getAsInt() < FORMAT_VERSION;
+            if (upgraded) upgrade(json);
             parse(json);
+            if (upgraded) saveUpgrade(json);
         } catch (Exception e) {
-            LOGGER.error("Failed to read {}: {}", FILE, e.toString());
+            // Конфиг правится руками — ошибка не должна ронять игру:
+            // остаются встроенные позы (или предыдущий удачный разбор).
+            LOGGER.error("Failed to read {}: {}; using built-in values", FILE, e.toString());
         }
+    }
+
+    /**
+     * Чистит две типичные ошибки ручного редактирования, на которых Gson
+     * падает даже в lenient-режиме: BOM в начале файла (его добавляет
+     * «Блокнот») и «висячие» запятые перед {@code }} / {@code ]}.
+     * Внутри строковых литералов текст не меняется.
+     */
+    private static String sanitize(String text) {
+        int start = !text.isEmpty() && text.charAt(0) == '\uFEFF' ? 1 : 0;
+        StringBuilder out = new StringBuilder(text.length() - start);
+        boolean inString = false;
+        boolean escaped = false;
+        for (int i = start; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (inString) {
+                out.append(c);
+                if (escaped) {
+                    escaped = false;
+                } else if (c == '\\') {
+                    escaped = true;
+                } else if (c == '"') {
+                    inString = false;
+                }
+                continue;
+            }
+            if (c == '"') {
+                inString = true;
+            } else if (c == ',' && closesNext(text, i + 1)) {
+                continue; // висячая запятая — выбрасываем
+            }
+            out.append(c);
+        }
+        return out.toString();
+    }
+
+    /** Первый значимый символ после {@code from} — {@code }} или {@code ]}. */
+    private static boolean closesNext(String text, int from) {
+        for (int i = from; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '}' || c == ']') {
+                return true;
+            }
+            if (!Character.isWhitespace(c)) {
+                return false;
+            }
+        }
+        return false;
     }
 
     private static void ensureLoaded() {
@@ -189,19 +243,44 @@ public final class HolsterItemConfig {
     }
 
     private static void parse(JsonObject json) {
-        // Категории — ключи как есть; предметы — нормализованные id.
-        categories = readPoses(json, "categories", false);
-        itemPoses = readPoses(json, "item_presets", true);
+        Map<String, ItemPreset> presets = new HashMap<>();
         if (json.has("allowed_items") && json.get("allowed_items").isJsonObject()) {
-            Map<String, String> bindings = new HashMap<>();
+            // Старый формат задавал разрешение и категорию отдельно от позы.
             JsonObject obj = json.getAsJsonObject("allowed_items");
             for (String key : obj.keySet()) {
-                bindings.put(normalizeId(key), obj.get(key).getAsString());
+                if (!obj.get(key).isJsonPrimitive()) {
+                    LOGGER.warn("Holster item config: allowed_items '{}' is not a string; skipped", key);
+                    continue;
+                }
+                String category = obj.get(key).getAsString();
+                boolean allow = !DENIED.equals(category);
+                presets.put(normalizeId(key), new ItemPreset(allow, allow ? category : null, null));
             }
-            allowed = Map.copyOf(bindings);
-        } else {
-            allowed = Map.of();
         }
+        if (json.has("item_presets") && json.get("item_presets").isJsonObject()) {
+            JsonObject entries = json.getAsJsonObject("item_presets");
+            for (String key : entries.keySet()) {
+                if (!entries.get(key).isJsonObject()) {
+                    LOGGER.warn("Holster item config: invalid item_presets entry '{}'", key);
+                    continue;
+                }
+                String id = normalizeId(key);
+                JsonObject entry = entries.getAsJsonObject(key);
+                ItemPreset legacy = presets.get(id);
+                Boolean allow = legacy == null ? null : legacy.allowed();
+                String category = legacy == null ? null : legacy.category();
+                if (entry.has("allowed")) {
+                    if (!entry.get("allowed").isJsonPrimitive() || !entry.getAsJsonPrimitive("allowed").isBoolean()) {
+                        throw new IllegalArgumentException("Expected boolean allowed for " + key);
+                    }
+                    allow = entry.get("allowed").getAsBoolean();
+                }
+                if (entry.has("category")) category = entry.get("category").getAsString();
+                presets.put(id, new ItemPreset(allow, category, readPose(entry)));
+            }
+        }
+        categories = readPoses(json, "categories", false);
+        items = Map.copyOf(presets);
     }
 
     /**
@@ -217,6 +296,10 @@ public final class HolsterItemConfig {
         Map<String, float[]> poses = new HashMap<>();
         JsonObject obj = json.getAsJsonObject(key);
         for (String entry : obj.keySet()) {
+            if (!obj.get(entry).isJsonObject()) {
+                LOGGER.warn("Holster item config: {} entry '{}' is not an object; skipped", key, entry);
+                continue;
+            }
             String mapKey = normalizeKeys ? normalizeId(entry) : entry;
             poses.put(mapKey, readPose(obj.getAsJsonObject(entry)));
         }
@@ -246,15 +329,12 @@ public final class HolsterItemConfig {
         try {
             Files.createDirectories(FILE.getParent());
             JsonObject root = new JsonObject();
+            // Порядок ключей как в эталонном holster_items.json: _info, categories,
+            // item_presets, format_version — так шаблон читается сверху вниз.
             root.add("_info", infoObject());
             root.add("categories", categoriesObject());
-            JsonObject items = new JsonObject();
-            items.add("hell_yeah_stuff:battle_syringe",
-                    pose(-0.27F, 0.75F, 0.13F, -90.0F, 90.0F, -90.0F));
-            root.add("item_presets", items);
-            JsonObject allowed = new JsonObject();
-            allowed.addProperty("minecraft:spyglass", "tool");
-            root.add("allowed_items", allowed);
+            root.add("item_presets", presetsObject());
+            root.addProperty("format_version", FORMAT_VERSION);
             try (Writer writer = Files.newBufferedWriter(FILE, StandardCharsets.UTF_8)) {
                 GSON.toJson(root, writer);
             }
@@ -263,12 +343,79 @@ public final class HolsterItemConfig {
         }
     }
 
+    /** Переносим старые разрешения, сохраняя приоритет уже заданных полей пресета. */
+    private static void upgrade(JsonObject root) {
+        JsonObject presets = objectSection(root, "item_presets");
+        Map<String, String> keys = new HashMap<>();
+        for (String key : presets.keySet()) keys.put(normalizeId(key), key);
+        if (root.has("allowed_items")) {
+            JsonObject legacy = root.getAsJsonObject("allowed_items");
+            for (var binding : legacy.entrySet()) {
+                String id = normalizeId(binding.getKey());
+                String category = binding.getValue().getAsString();
+                JsonObject preset = objectSection(presets, keys.getOrDefault(id, id));
+                if (!preset.has("allowed")) preset.addProperty("allowed", !DENIED.equals(category));
+                if (!DENIED.equals(category) && !preset.has("category")) preset.addProperty("category", category);
+            }
+            root.remove("allowed_items");
+        }
+        // Пустые поля позы наследуют настройки категории, включая пользовательские.
+        JsonObject syringe = presets.getAsJsonObject("hell_yeah_stuff:battle_syringe");
+        if (syringe != null && !syringe.has("allowed")) syringe.addProperty("allowed", true);
+        JsonObject fields = objectSection(objectSection(root, "_info"), "fields");
+        JsonObject help = infoObject().getAsJsonObject("fields");
+        fields.add("categories", help.get("categories"));
+        fields.add("item_presets", help.get("item_presets"));
+        fields.remove("allowed_items");
+        root.addProperty("format_version", FORMAT_VERSION);
+    }
+
+    private static JsonObject objectSection(JsonObject parent, String key) {
+        if (!parent.has(key)) parent.add(key, new JsonObject());
+        return parent.getAsJsonObject(key);
+    }
+
+    private static void saveUpgrade(JsonObject root) throws IOException {
+        Path backup = FILE.resolveSibling(FILE.getFileName() + ".bak");
+        if (!Files.exists(backup)) Files.copy(FILE, backup);
+        Path temp = Files.createTempFile(FILE.getParent(), "holster_items-", ".tmp");
+        try {
+            Files.writeString(temp, GSON.toJson(root), StandardCharsets.UTF_8);
+            try {
+                Files.move(temp, FILE, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(temp, FILE, StandardCopyOption.REPLACE_EXISTING);
+            }
+            LOGGER.info("Updated holster config {} to format {} (backup: {})", FILE, FORMAT_VERSION, backup);
+        } finally {
+            Files.deleteIfExists(temp);
+        }
+    }
+
+    /**
+     * Пресеты предметов шаблона: поза задана явно там, где предмет должен
+     * лежать иначе, чем вся категория; остальные наследуют позу категории,
+     * поэтому правка категории действует и на них.
+     */
+    private static JsonObject presetsObject() {
+        JsonObject items = new JsonObject();
+        JsonObject syringe = pose(-0.27F, 0.70F, -0.18F, 0.0F, -90.0F, 0.0F);
+        syringe.addProperty("allowed", true);
+        items.add("hell_yeah_stuff:battle_syringe", syringe);
+        JsonObject spyglass = pose(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+        spyglass.addProperty("allowed", true);
+        spyglass.addProperty("category", "tool");
+        items.add("minecraft:spyglass", spyglass);
+        return items;
+    }
+
+    /** Категории шаблона: ровно значения из {@link #builtinPose}. */
     private static JsonObject categoriesObject() {
         JsonObject categories = new JsonObject();
-        categories.add("crossbow", pose(-0.27F, 0.75F, 0.13F, 180.0F, 60.0F, -90.0F));
-        categories.add("sword", pose(-0.27F, 0.75F, 0.13F, -90.0F, 90.0F, -90.0F));
-        categories.add("tool", pose(-0.27F, 0.75F, 0.13F, 90.0F, 90.0F, -90.0F));
-        categories.add("default", pose(-0.27F, 0.75F, 0.13F, -90.0F, 90.0F, -90.0F));
+        for (String name : CATEGORY_ORDER) {
+            float[] base = builtinPose(name);
+            categories.add(name, pose(base[0], base[1], base[2], base[3], base[4], base[5]));
+        }
         return categories;
     }
 
@@ -299,16 +446,13 @@ public final class HolsterItemConfig {
         info.addProperty("rotation", "yaw/pitch/roll в градусах, порядок: yaw → pitch → roll.");
         JsonObject fields = new JsonObject();
         fields.addProperty("categories",
-                "поза категории: x/y/z + yaw/pitch/roll одним объектом; default — запасной вариант "
+                "поза категории: x/y/z + yaw/pitch/roll одним объектом; large_items — большие предметы, default — запасной вариант "
                         + "для всего, чего нет в других категориях. Отсутствующее поле наследует "
                         + "встроенное значение.");
         fields.addProperty("item_presets",
-                "поза по id предмета, перекрывает категорию; отсутствующие поля берутся из категории. "
-                        + "Для hell_yeah_stuff:battle_syringe запись уже есть.");
-        fields.addProperty("allowed_items",
-                "дополнение к встроенному списку: id → категория; предмет получает позу этой категории; "
-                        + "значение none запрещает предмет. Встроенно разрешены мечи, инструменты, луки, "
-                        + "арбалеты, трезубец, булава + тег hell_yeah_stuff:holsterable.");
+                "Для каждого ID: allowed (true разрешает, false запрещает), category и при необходимости "
+                        + "x/y/z, yaw/pitch/roll. Пропущенные координаты и углы наследуются от категории. "
+                        + "Без allowed действует старый allowed_items или встроенное правило.");
         info.add("fields", fields);
         info.addProperty("reload", "перечитывается командой /reload и при запуске.");
         return info;

@@ -80,11 +80,6 @@ public class HolsterRenderLayer extends RenderLayer<AbstractClientPlayer, Player
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         ItemStack holstered = ClientHolsterData.get(player.getUUID());
         if (holstered.isEmpty()) return;
-        // Тапангу рисует свой слой: у неё отдельная текстура кобуры и своя
-        // физика (см. TapangaHolsterLayer). Иначе предмет нарисовался бы дважды.
-        if (holstered.getItem() instanceof com.example.hell_yeah_stuff.item.MalachiteTapangaItem) {
-            return;
-        }
         // При надетой накидке предметы на кобуре не рисуются — в обоих
         // состояниях (обычном и призраке).
         if (StealthCloakHandler.isCloaked(player)) return;

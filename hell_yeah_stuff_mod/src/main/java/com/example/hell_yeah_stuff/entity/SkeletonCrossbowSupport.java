@@ -88,13 +88,21 @@ public final class SkeletonCrossbowSupport {
     }
 
     /**
-     * Стоит ли вооружать этого скелета при спавне. Яйцо спавна, команда и
+     * Стоит ли вооружать этого скелета при спавне. Выдача по умолчанию отключена.
+     * При включении в конфиге яйцо спавна, команда и
      * спавнеры вооружают всегда, естественный спавн — с шансом из конфига.
      *
      * <p>{@code null} (тип неизвестен — например {@code /summon} в 1.21.1 не
      * вызывает {@code finalizeSpawn}) считается командой: вооружаем всегда.
      */
     public static boolean shouldArmOnSpawn(MobSpawnType spawnType, RandomSource random) {
+        try {
+            if (!com.example.hell_yeah_stuff.config.CommonConfig.INSTANCE.skeletonCrossbowsEnabled.get()) {
+                return false;
+            }
+        } catch (IllegalStateException ignored) {
+            return false;
+        }
         if (spawnType == null) return true;
         if (spawnType == MobSpawnType.SPAWN_EGG
                 || spawnType == MobSpawnType.COMMAND

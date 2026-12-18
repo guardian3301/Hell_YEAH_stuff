@@ -19,6 +19,10 @@ public final class ModEntities {
 
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(Registries.ENTITY_TYPE, HellYeahStuffMod.MODID);
+    public static final DeferredHolder<EntityType<?>, EntityType<com.example.hell_yeah_stuff.entity.AcquelebristicHookEntity>> ACQUELEBRISTIC_HOOK =
+            ENTITY_TYPES.register("acquelebristic_hook", () -> EntityType.Builder
+                    .<com.example.hell_yeah_stuff.entity.AcquelebristicHookEntity>of(com.example.hell_yeah_stuff.entity.AcquelebristicHookEntity::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(1).build("acquelebristic_hook"));
     public static final DeferredHolder<EntityType<?>, EntityType<BoltEntity>> BOLT =
             ENTITY_TYPES.register("bolt",
                     () -> EntityType.Builder.<BoltEntity>of(BoltEntity::new, MobCategory.MISC)

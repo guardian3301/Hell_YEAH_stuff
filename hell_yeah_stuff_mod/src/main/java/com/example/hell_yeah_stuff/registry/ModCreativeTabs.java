@@ -43,9 +43,8 @@ public final class ModCreativeTabs {
         // Мечи: боевой шприц — сразу после незеритового меча.
         event.insertAfter(new ItemStack(Items.NETHERITE_SWORD),
                 new ItemStack(ModItems.BATTLE_SYRINGE.get()), BOTH);
-        // Малахитовая тапанга — рядом с прочим оружием мода.
         event.insertAfter(new ItemStack(ModItems.BATTLE_SYRINGE.get()),
-                new ItemStack(ModItems.MALACHITE_TAPANGA.get()), BOTH);
+                new ItemStack(ModItems.ACQUELEBRISTIC_HOOK.get()), BOTH);
 
         // Арбалеты: рельсовый и мульти — после ванильного арбалета.
         event.insertAfter(new ItemStack(Items.CROSSBOW),

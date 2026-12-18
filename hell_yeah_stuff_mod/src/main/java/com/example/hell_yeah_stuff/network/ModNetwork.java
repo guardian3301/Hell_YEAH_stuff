@@ -17,10 +17,14 @@ public final class ModNetwork {
 
     @SubscribeEvent
     static void onRegisterPayloadHandlers(RegisterPayloadHandlersEvent event) {
-        // Версия протокола поднята до 2: в HolsterSyncPayload добавлен флаг worn,
-        // поэтому клиент со старой сборкой несовместим и должен быть отсечён
-        // при подключении, а не падать на разборе пакета.
-        PayloadRegistrar registrar = event.registrar("2");
+        // v4: сервер начинает скольжение при нажатии Shift у стены.
+        PayloadRegistrar registrar = event.registrar("4");
+        registrar.playToServer(HookSlideStopPayload.TYPE, HookSlideStopPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    var entity = context.player().level().getEntity(payload.entityId());
+                    if (entity instanceof com.example.hell_yeah_stuff.entity.AcquelebristicHookEntity hook
+                            && hook.isSliding() && hook.owner() == context.player()) hook.discard();
+                }));
         registrar.playToServer(DashPayload.TYPE, DashPayload.STREAM_CODEC, ModNetwork::handleDash);
         registrar.playToServer(HolsterPayload.TYPE, HolsterPayload.STREAM_CODEC, ModNetwork::handleHolster);
         registrar.playToServer(PhantomStrikePayload.TYPE, PhantomStrikePayload.STREAM_CODEC, ModNetwork::handlePhantomStrike);

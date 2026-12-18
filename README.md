@@ -46,8 +46,9 @@ sells it as a rare trade, and it also drops from the hunters' stash chest.
 - NeoForge **21.1.x** — any build from **21.1.185** up (verified against 21.1.233 and 21.1.265)
 - Java **21**
 
-[Curios](https://www.curseforge.com/minecraft/mc-mods/curios) is optional — only
-the belt and back accessories need it.
+[Curios](https://www.curseforge.com/minecraft/mc-mods/curios) **9.x** is required —
+the belt and back accessories (tactical holster, block magazine, stealth cloak)
+live in its slots, so the mod will not load without it.
 
 ## RU
 
@@ -95,8 +96,9 @@ the belt and back accessories need it.
 - NeoForge **21.1.x** — любая сборка начиная с **21.1.185** (проверено на 21.1.233 и 21.1.265)
 - Java **21**
 
-[Curios](https://www.curseforge.com/minecraft/mc-mods/curios) — опционально,
-нужен только для аксессуаров на пояс и спину.
+[Curios](https://www.curseforge.com/minecraft/mc-mods/curios) **9.x** — обязателен:
+пояс и спина (кобура, блочный магазин, накидка) — это его слоты, без него мод
+не загрузится.
 
 ## Building / Сборка
 

@@ -1,4 +1,9 @@
 {
+  "hell_yeah_stuff.configuration.multicrossbow": "Skeleton crossbows",
+  "hell_yeah_stuff.configuration.skeleton_crossbows_enabled": "Equip skeletons with mod crossbows",
+  "hell_yeah_stuff.configuration.skeleton_crossbows_enabled.tooltip": "Disabled by default. Enables automatic crossbow equipment for newly spawned skeletons, including spawn eggs, commands and spawners. Existing equipment is kept.",
+  "hell_yeah_stuff.configuration.skeleton_multi_crossbow_chance": "Natural skeleton multi crossbow chance",
+  "hell_yeah_stuff.configuration.skeleton_amethyst_ammo_chance": "Skeleton amethyst ammo chance",
   "enchantment.hell_yeah_stuff.sterile_measures": "Sterile Measures",
   "tooltip.hell_yeah_stuff.detail.sterile_measures": "Painless injection",
   "item.hell_yeah_stuff.multi_crossbow": "Multi Crossbow",
@@ -35,6 +40,9 @@
   "entity.hell_yeah_stuff.iron_dart": "Iron Dart",
   "entity.hell_yeah_stuff.amethyst_dart": "Amethyst Dart",
   "item.hell_yeah_stuff.battle_syringe": "Battle Syringe",
+  "item.hell_yeah_stuff.acquelebristic_hook": "Acquelebristic Hook",
+  "enchantment.hell_yeah_stuff.strong_legs": "Strong Legs",
+  "enchantment.hell_yeah_stuff.barbed_steel": "Barbed Steel",
   "item.hell_yeah_stuff.syringe_dart": "Syringe Dart",
   "entity.hell_yeah_stuff.syringe_dart": "Syringe Dart",
   "tooltip.hell_yeah_stuff.syringe.unknown_effect": "%s (%s)",
@@ -63,9 +71,6 @@
   "tooltip.hell_yeah_stuff.detail.dash": "%s - dash.",
   "tooltip.hell_yeah_stuff.detail.sneaky_strike": "Backstab: ×1 damage from behind (×1.5 while sneaking) plus 0.5 per level, and bleeding for 3/5 seconds by level.",
   "tooltip.hell_yeah_stuff.detail.stealth_cloak": "Hold SHIFT to vanish completely: body, armor and items turn translucent.",
-  "item.hell_yeah_stuff.malachite_tapanga": "Malachite Tapanga",
-  "tooltip.hell_yeah_stuff.tapanga.full": "Your next hit deals %s extra damage and restores %s health.",
-  "tooltip.hell_yeah_stuff.detail.malachite_tapanga": "An axe: it chops wood like any other axe. Land three hits to charge the tapanga - the next hit spends all charges, deals 4 extra damage, and restores 4 health.",
   "biome.hell_yeah_stuff.coniferous_forest": "Coniferous Forest",
   "enchantment.hell_yeah_stuff.spring": "Retracting Reel"
 }

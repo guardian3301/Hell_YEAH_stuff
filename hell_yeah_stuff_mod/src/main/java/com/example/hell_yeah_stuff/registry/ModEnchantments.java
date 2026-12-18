@@ -21,6 +21,8 @@ public final class ModEnchantments {
     public static final ResourceKey<Enchantment> PHANTOM_STRIKE = key("phantom_strike");
     public static final ResourceKey<Enchantment> SNEAKY_STRIKE = key("sneaky_strike");
     public static final ResourceKey<Enchantment> SPRING = key("spring");
+    public static final ResourceKey<Enchantment> STRONG_LEGS = key("strong_legs");
+    public static final ResourceKey<Enchantment> BARBED_STEEL = key("barbed_steel");
     public static final ResourceKey<Enchantment> STERILE_MEASURES = key("sterile_measures");
 
     public static int level(ItemStack stack, Holder<Enchantment> enchantment) {

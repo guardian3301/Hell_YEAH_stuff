@@ -5,6 +5,7 @@ license = "MIT"
 
 [[mods]]
 modId = "hell_yeah_stuff"
+enumExtensions = "META-INF/enumextensions.json"
 version = "1.0.0"
 displayName = "Hell Yeah Stuff"
 description = '''
@@ -30,6 +31,18 @@ versionRange = "[1.21.1,1.22)"
 ordering = "NONE"
 side = "BOTH"
 
+# Curios — обязателен: на нём висят пояс (кобура, блочный магазин) и спина
+# (накидка). Без Curios эти предметы некуда надеть, поэтому мод просто не
+# грузится. Версии 9.x — ветка Curios для Minecraft 1.21.1.
+# Сам мод общается с Curios по рефлексии (compat/CuriosCompat), а не по
+# компайл-зависимости: так сборка не ломается между минорными версиями API.
+[[dependencies.hell_yeah_stuff]]
+modId = "curios"
+type = "required"
+versionRange = "[9.0.0,10.0.0)"
+ordering = "NONE"
+side = "BOTH"
+
 # Конфиг миксинов (поворот руки с тросом в PlayerModel).
 # NeoForge использует официальные маппинги в рантайме — refmap не нужен.
 [[mixins]]
@@ -37,6 +50,7 @@ config = "hell_yeah_stuff.mixins.json"
 
 # Мягкие миксины совместимости со сторонними модами (required = false).
 # Сейчас: Death Keeper — защита от краша "Cannot encode empty ItemStack"
-# на могилах, где лежат предметы, удалённые из реестра.
+# на могилах, где лежат предметы, удалённые из реестра;
+# Item Blacklist — защита от краша камнереза (неизменяемый список рецептов).
 [[mixins]]
 config = "hell_yeah_stuff.compat.mixins.json"

@@ -34,11 +34,7 @@ hell_yeah_stuff_mod/net/
 *.jar
 !hell_yeah_stuff_mod/build/**/*.jar
 
-# ---- Agent skills (local tooling, not part of the mod) ----
-.agents/
-.claude/skills/ponytail-audit/
-.claude/skills/ponytail-debt/
-.claude/skills/ponytail-gain/
-.claude/skills/ponytail-help/
-.claude/skills/ponytail-review/
-.claude/skills/ponytail/
+# ---- Root-level scratch files (drafts, crash logs, TS build cache) ----
+hs_err_pid*.log
+replay_pid*.log
+tsconfig.tsbuildinfo

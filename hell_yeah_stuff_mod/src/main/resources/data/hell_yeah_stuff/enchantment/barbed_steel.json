@@ -1,0 +1,9 @@
+{
+  "description": {"translate": "enchantment.hell_yeah_stuff.barbed_steel"},
+  "supported_items": "#hell_yeah_stuff:hook_enchantable",
+  "primary_items": "#hell_yeah_stuff:hook_enchantable",
+  "weight": 3, "max_level": 2,
+  "min_cost": {"base": 15, "per_level_above_first": 10},
+  "max_cost": {"base": 65, "per_level_above_first": 10},
+  "anvil_cost": 4, "slots": ["mainhand", "offhand"]
+}
